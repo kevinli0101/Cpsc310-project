@@ -1,0 +1,17 @@
+{
+	"title": "Query with invalid wildcard",
+	"input": {
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections_dept"
+			]
+		},
+		"WHERE": {
+			"IS": {
+				"sections_dept": "c*c"
+			}
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

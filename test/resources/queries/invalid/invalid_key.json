@@ -1,0 +1,17 @@
+{
+	"title": "Query with invalid key value",
+	"input": {
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections_dept"
+			]
+		},
+		"WHERE": {
+			"IS": {
+				"sections_dept": 0
+			}
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

@@ -1,4 +1,11 @@
-import { IInsightFacade, InsightDatasetKind, InsightResult } from "../../src/controller/IInsightFacade";
+import {
+	IInsightFacade,
+	InsightDatasetKind,
+	InsightError,
+	InsightResult,
+	NotFoundError,
+	ResultTooLargeError,
+} from "../../src/controller/IInsightFacade";
 import InsightFacade from "../../src/controller/InsightFacade";
 import { clearDisk, getContentFromArchives, loadTestQuery } from "../TestUtil";
 
@@ -19,18 +26,219 @@ describe("InsightFacade", function () {
 
 	// Declare datasets used in tests. You should add more datasets like this!
 	let sections: string;
+	let aanbSections: string;
+	// let cpscSections: string;
+	let emptySections: string;
 
 	before(async function () {
 		// This block runs once and loads the datasets.
 		sections = await getContentFromArchives("pair.zip");
+		aanbSections = await getContentFromArchives("aanb.zip");
+		// cpscSections = await getContentFromArchives("cpsc.zip");
+		emptySections = await getContentFromArchives("empty.zip");
 
 		// Just in case there is anything hanging around from a previous run of the test suite
 		await clearDisk();
 	});
 
 	describe("AddDataset", function () {
-		it("should reject with  an empty dataset id", async function () {
-			// Read the "Free Mutant Walkthrough" in the spec for tips on how to get started!
+		beforeEach(async function () {
+			await clearDisk();
+			facade = new InsightFacade();
+		});
+
+		it("should reject with an empty dataset id", async function () {
+			try {
+				await facade.addDataset("", aanbSections, InsightDatasetKind.Sections);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.an.instanceOf(InsightError);
+			}
+		});
+		it("should reject with an id containing only whitespace", async function () {
+			try {
+				await facade.addDataset(" ", aanbSections, InsightDatasetKind.Sections);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.an.instanceOf(InsightError);
+			}
+		});
+		it("should reject with an id ending with an underscore", async function () {
+			try {
+				await facade.addDataset("aanb_", aanbSections, InsightDatasetKind.Sections);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.an.instanceOf(InsightError);
+			}
+		});
+		it("should reject with an id starting with an underscore", async function () {
+			try {
+				await facade.addDataset("_aanb", aanbSections, InsightDatasetKind.Sections);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.an.instanceOf(InsightError);
+			}
+		});
+		it("should reject with an id containing an underscore", async function () {
+			try {
+				await facade.addDataset("aanb_2", aanbSections, InsightDatasetKind.Sections);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.an.instanceOf(InsightError);
+			}
+		});
+		it("should reject dataset with non-base64 content", async function () {
+			try {
+				await facade.addDataset("invalid", "not base64", InsightDatasetKind.Sections);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.an.instanceOf(InsightError);
+			}
+		});
+
+		it("should successfully add a dataset (first)", async function () {
+			const result = await facade.addDataset("aanb", aanbSections, InsightDatasetKind.Sections);
+
+			expect(result).to.have.members(["aanb"]);
+		});
+
+		it("should fail to add a duplicate dataset", async function () {
+			try {
+				await facade.addDataset("aanb", aanbSections, InsightDatasetKind.Sections);
+				await facade.addDataset("aanb", aanbSections, InsightDatasetKind.Sections);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.an.instanceOf(InsightError);
+			}
+		});
+
+		it("should successfully add a second dataset with same content", async function () {
+			await facade.addDataset("aanb", aanbSections, InsightDatasetKind.Sections);
+			const result = await facade.addDataset("aanb2", aanbSections, InsightDatasetKind.Sections);
+			expect(result).to.have.members(["aanb", "aanb2"]);
+		});
+		it("should successfully add a second dataset with different content", async function () {
+			await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
+			const result = await facade.addDataset("aanb", aanbSections, InsightDatasetKind.Sections);
+			expect(result).to.have.members(["ubc", "aanb"]);
+		});
+
+		it("should successfully persist added dataset", async function () {
+			await facade.addDataset("aanb", aanbSections, InsightDatasetKind.Sections);
+
+			const newFacade: IInsightFacade = new InsightFacade();
+			try {
+				await newFacade.removeDataset("aanb");
+			} catch {
+				expect.fail("Error should not have been thrown");
+			}
+		});
+
+		it("should fail to add an empty dataset", async function () {
+			try {
+				await facade.addDataset("empty", emptySections, InsightDatasetKind.Sections);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.an.instanceOf(InsightError);
+			}
+		});
+	});
+
+	describe("ListDatasets", function () {
+		beforeEach(async function () {
+			await clearDisk();
+			facade = new InsightFacade();
+		});
+		it("should successfully list an empty list", async function () {
+			const datasets = await facade.listDatasets();
+
+			expect(datasets).to.be.empty;
+		});
+		it("should successfully list one dataset", async function () {
+			await facade.addDataset("ubc", aanbSections, InsightDatasetKind.Sections);
+			const datasets = await facade.listDatasets();
+
+			expect(datasets).to.be.length(1);
+			// The two assertions below were referenced from ChatGPT
+			expect(datasets[0]).include({
+				id: "ubc",
+				kind: InsightDatasetKind.Sections,
+			});
+			expect(datasets[0].numRows).greaterThan(0);
+		});
+		it("should successfully list two datasets", async function () {
+			await facade.addDataset("ubc", aanbSections, InsightDatasetKind.Sections);
+			await facade.addDataset("ubc2", aanbSections, InsightDatasetKind.Sections);
+			const datasets = await facade.listDatasets();
+
+			expect(datasets).to.have.length(2);
+			// The two lines below are from ChatGPT
+			expect(datasets.map((d) => d.id)).to.have.members(["ubc", "ubc2"]);
+			expect(datasets.every((d) => d.numRows > 0)).to.be.true;
+		});
+	});
+
+	describe("RemoveDataset", function () {
+		beforeEach(async function () {
+			await clearDisk();
+			facade = new InsightFacade();
+		});
+		it("should fail to remove non-existent dataset", async function () {
+			try {
+				await facade.removeDataset("ubc");
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.an.instanceOf(NotFoundError);
+			}
+		});
+		it("should fail to remove dataset with id containing underscore", async function () {
+			try {
+				await facade.removeDataset("ubc_");
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.an.instanceOf(InsightError);
+			}
+		});
+		it("should fail to remove dataset with only whitespace", async function () {
+			try {
+				await facade.removeDataset(" ");
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.an.instanceOf(InsightError);
+			}
+		});
+		it("should successfully remove dataset", async function () {
+			await facade.addDataset("ubc", aanbSections, InsightDatasetKind.Sections);
+
+			const removed = await facade.removeDataset("ubc");
+			const datasets = await facade.listDatasets();
+
+			const newFacade = new InsightFacade();
+			const persistenceDatasets = await newFacade.listDatasets();
+
+			expect(removed).equals("ubc");
+			expect(datasets).is.empty;
+			expect(persistenceDatasets).is.empty;
+		});
+		it("should successfully remove one dataset from two", async function () {
+			await facade.addDataset("ubc", aanbSections, InsightDatasetKind.Sections);
+			await facade.addDataset("ubc2", aanbSections, InsightDatasetKind.Sections);
+
+			const removed = await facade.removeDataset("ubc");
+			const datasets = await facade.listDatasets();
+			// The line below was referenced using ChatGPT
+			const expectedRows = datasets.find((d) => d.id === "ubc2")!.numRows;
+
+			expect(removed).equals("ubc");
+			expect(datasets).to.be.length(1);
+			// The assertion below was generated using ChatGPT
+			expect(datasets).to.deep.members([
+				{
+					id: "ubc2",
+					kind: InsightDatasetKind.Sections,
+					numRows: expectedRows,
+				},
+			]);
 		});
 	});
 
@@ -57,16 +265,19 @@ describe("InsightFacade", function () {
 				if (!errorExpected) {
 					expect.fail(`performQuery threw unexpected error: ${err}`);
 				}
-				// TODO: replace this failing assertion with your assertions. You will need to reason about the code in this function
-				// to determine what to put here :)
-				return expect.fail("Write your assertion(s) here.");
+
+				if (expected === "InsightError") {
+					expect(err).to.be.an.instanceOf(InsightError);
+				} else if (expected === "ResultTooLargeError") {
+					expect(err).to.be.an.instanceOf(ResultTooLargeError);
+				}
+				return;
 			}
 			if (errorExpected) {
 				expect.fail(`performQuery resolved when it should have rejected with ${expected}`);
 			}
-			// TODO: replace this failing assertion with your assertions. You will need to reason about the code in this function
-			// to determine what to put here :)
-			return expect.fail("Write your assertion(s) here.");
+
+			expect(result).to.deep.equal(expected);
 		}
 
 		before(async function () {
@@ -76,6 +287,9 @@ describe("InsightFacade", function () {
 			// Will *fail* if there is a problem reading ANY dataset.
 			const loadDatasetPromises: Promise<string[]>[] = [
 				facade.addDataset("sections", sections, InsightDatasetKind.Sections),
+				// facade.addDataset("aanb", aanbSections, InsightDatasetKind.Sections),
+				// facade.addDataset("cpsc", cpscSections, InsightDatasetKind.Sections),
+				// facade.addDataset("empty", emptySections, InsightDatasetKind.Sections),
 			];
 
 			try {
@@ -89,9 +303,28 @@ describe("InsightFacade", function () {
 			await clearDisk();
 		});
 
-		// Examples demonstrating how to test performQuery using the JSON Test Queries.
-		// The relative path to the query file must be given in square brackets.
+		// Valid tests
 		it("[valid/simple.json] SELECT dept, avg WHERE avg > 97", checkQuery);
+		it("[valid/complex.json] SELECT title, avg, pass, instructor, complex", checkQuery);
+		it("[valid/valid_wildcard_end.json] dept WHERE dept = *sc AND avg WHERE avg > 95", checkQuery);
+		it("[valid/valid_wildcard_start.json] dept WHERE depth = c* AND avg WHERE avg > 97", checkQuery);
+		it("[valid/all_columns.json] SELECT all WHERE dept = cpsc AND year !< 2015 AND audit != 0", checkQuery);
+
+		// Invalid tests
+		// structural
+		it("[invalid/invalid_query_not_object.json] Query is not an object", checkQuery);
+		it("[invalid/invalid_query_empty_object.json] Query is an empty object", checkQuery);
 		it("[invalid/invalid.json] Query missing WHERE", checkQuery);
+		it("[invalid/invalid_2.json] Query missing OPTIONS", checkQuery);
+		it("[invalid/invalid_3.json] Query with OPTIONS missing COLUMNS", checkQuery);
+
+		// EBNF input/output
+		it("[invalid/invalid_columns_empty.json] Query with no selected COLUMNS", checkQuery);
+		it("[invalid/invalid_columns_empty.json] Query with COLUMNS as empty string", checkQuery);
+		it("[invalid/invalid_key.json] Query with invalid key value", checkQuery);
+		it("[invalid/invalid_dataset.json] Query referencing nonexistent dataset", checkQuery);
+		// it("[invalid/invalid_datasets.json] Query referencing multiple datasets", checkQuery);
+		it("[invalid/invalid_wildcard.json] Query with invalid wildcard", checkQuery);
+		it("[invalid/invalid_large.json] Query with too many results", checkQuery);
 	});
 });

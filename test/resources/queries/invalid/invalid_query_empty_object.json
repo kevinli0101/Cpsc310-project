@@ -1,0 +1,6 @@
+{
+	"title": "Query is an empty object",
+	"input": {},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

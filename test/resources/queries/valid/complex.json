@@ -1,0 +1,326 @@
+{
+	"title": "SELECT title, avg, pass, instructor, complex",
+	"input": {
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections_title",
+				"sections_avg",
+				"sections_pass",
+				"sections_instructor"
+			]
+		},
+		"WHERE": {
+			"AND": [
+				{
+					"OR": [
+						{
+							"IS": {
+								"sections_title": "*zn*"
+							}
+						},
+						{
+							"EQ": {
+								"sections_avg": 90
+							}
+						}
+					]
+				},
+				{
+					"AND": [
+						{
+							"LT": {
+								"sections_pass": 10
+							}
+						},
+						{
+							"NOT": {
+								"IS": {
+									"sections_instructor": ""
+								}
+							}
+						}
+					]
+				}
+			]
+		}
+	},
+	"errorExpected": false,
+	"expected": [
+		{
+			"sections_title": "m.a. sc. thesis",
+			"sections_avg": 90,
+			"sections_pass": 1,
+			"sections_instructor": "cheung, karen;hodgson, antony"
+		},
+		{
+			"sections_title": "stat'l mech chem",
+			"sections_avg": 90,
+			"sections_pass": 4,
+			"sections_instructor": "patey, grenfell"
+		},
+		{
+			"sections_title": "dynam struct 2",
+			"sections_avg": 90,
+			"sections_pass": 5,
+			"sections_instructor": "pina, freddy"
+		},
+		{
+			"sections_title": "thesis",
+			"sections_avg": 90,
+			"sections_pass": 1,
+			"sections_instructor": "maillard, keith"
+		},
+		{
+			"sections_title": "thesis",
+			"sections_avg": 90,
+			"sections_pass": 1,
+			"sections_instructor": "lyon, annabel"
+		},
+		{
+			"sections_title": "thesis",
+			"sections_avg": 90,
+			"sections_pass": 1,
+			"sections_instructor": "galloway, steve"
+		},
+		{
+			"sections_title": "biomec cr-fac i",
+			"sections_avg": 90,
+			"sections_pass": 4,
+			"sections_instructor": "chen, hui;pliska, benjamin;yen, edwin h"
+		},
+		{
+			"sections_title": "hist mod europe",
+			"sections_avg": 90,
+			"sections_pass": 5,
+			"sections_instructor": "drelichman, mauricio"
+		},
+		{
+			"sections_title": "ph d resrch sem",
+			"sections_avg": 90,
+			"sections_pass": 7,
+			"sections_instructor": "francois, patrick"
+		},
+		{
+			"sections_title": "tcher union educ",
+			"sections_avg": 90,
+			"sections_pass": 4,
+			"sections_instructor": "poole, wendy"
+		},
+		{
+			"sections_title": "res mthd in educ",
+			"sections_avg": 90,
+			"sections_pass": 7,
+			"sections_instructor": "gerofsky, susan"
+		},
+		{
+			"sections_title": "nanophoton fab",
+			"sections_avg": 90,
+			"sections_pass": 4,
+			"sections_instructor": "chrostowski, lukas;jaeger, nicolas a"
+		},
+		{
+			"sections_title": "curric as&interv",
+			"sections_avg": 90,
+			"sections_pass": 5,
+			"sections_instructor": "mcintosh, kent"
+		},
+		{
+			"sections_title": "plnt molec biol",
+			"sections_avg": 90,
+			"sections_pass": 4,
+			"sections_instructor": "ng, david"
+		},
+		{
+			"sections_title": "tech comm skills",
+			"sections_avg": 90,
+			"sections_pass": 5,
+			"sections_instructor": "watts, susan"
+		},
+		{
+			"sections_title": "conv german ii",
+			"sections_avg": 90,
+			"sections_pass": 7,
+			"sections_instructor": "lieblang, jason"
+		},
+		{
+			"sections_title": "gndr sex crt rce",
+			"sections_avg": 90,
+			"sections_pass": 2,
+			"sections_instructor": "al-kassim, dina"
+		},
+		{
+			"sections_title": "advanced ital i",
+			"sections_avg": 90,
+			"sections_pass": 4,
+			"sections_instructor": "benimeo, maria"
+		},
+		{
+			"sections_title": "fld mthd ling ii",
+			"sections_avg": 90,
+			"sections_pass": 7,
+			"sections_instructor": "dechaine, rose-marie"
+		},
+		{
+			"sections_title": "tpcs algebra",
+			"sections_avg": 90,
+			"sections_pass": 4,
+			"sections_instructor": "karu, kalle"
+		},
+		{
+			"sections_title": "discrete math",
+			"sections_avg": 90,
+			"sections_pass": 5,
+			"sections_instructor": "friedman, joel"
+		},
+		{
+			"sections_title": "prt diff equa i",
+			"sections_avg": 90,
+			"sections_pass": 5,
+			"sections_instructor": "tsai, tai-peng"
+		},
+		{
+			"sections_title": "algb geometry i",
+			"sections_avg": 90,
+			"sections_pass": 9,
+			"sections_instructor": "behrend, kai"
+		},
+		{
+			"sections_title": "mch tool str&vib",
+			"sections_avg": 90,
+			"sections_pass": 8,
+			"sections_instructor": "altintas, yusuf"
+		},
+		{
+			"sections_title": "research seminar",
+			"sections_avg": 90,
+			"sections_pass": 1,
+			"sections_instructor": "tba"
+		},
+		{
+			"sections_title": "research seminar",
+			"sections_avg": 90,
+			"sections_pass": 5,
+			"sections_instructor": "rogak, steven nicholas"
+		},
+		{
+			"sections_title": "seminar",
+			"sections_avg": 90,
+			"sections_pass": 3,
+			"sections_instructor": "teslenko, tatiana"
+		},
+		{
+			"sections_title": "seminar",
+			"sections_avg": 90,
+			"sections_pass": 4,
+			"sections_instructor": "teslenko, tatiana"
+		},
+		{
+			"sections_title": "seminar",
+			"sections_avg": 90,
+			"sections_pass": 3,
+			"sections_instructor": "tba"
+		},
+		{
+			"sections_title": "seminar",
+			"sections_avg": 90,
+			"sections_pass": 1,
+			"sections_instructor": "tba"
+		},
+		{
+			"sections_title": "research seminar",
+			"sections_avg": 90,
+			"sections_pass": 4,
+			"sections_instructor": "dutz, jan peter"
+		},
+		{
+			"sections_title": "clk in lab medic",
+			"sections_avg": 90,
+			"sections_pass": 4,
+			"sections_instructor": "bryce, elizabeth;roscoe, diane"
+		},
+		{
+			"sections_title": "msc thesis",
+			"sections_avg": 90,
+			"sections_pass": 1,
+			"sections_instructor": "walker, david"
+		},
+		{
+			"sections_title": "ms thesis",
+			"sections_avg": 90,
+			"sections_pass": 1,
+			"sections_instructor": "bhagavatula, sastry"
+		},
+		{
+			"sections_title": "ms thesis",
+			"sections_avg": 90,
+			"sections_pass": 1,
+			"sections_instructor": "bhagavatula, sastry"
+		},
+		{
+			"sections_title": "ms thesis",
+			"sections_avg": 90,
+			"sections_pass": 2,
+			"sections_instructor": "bhagavatula, sastry"
+		},
+		{
+			"sections_title": "seminar",
+			"sections_avg": 90,
+			"sections_pass": 1,
+			"sections_instructor": "burt, helen mary"
+		},
+		{
+			"sections_title": "seminar",
+			"sections_avg": 90,
+			"sections_pass": 3,
+			"sections_instructor": "hafeli, urs;kumar, ujendra"
+		},
+		{
+			"sections_title": "phd colloquium",
+			"sections_avg": 90,
+			"sections_pass": 4,
+			"sections_instructor": "friedmann, john"
+		},
+		{
+			"sections_title": "elementary port",
+			"sections_avg": 90,
+			"sections_pass": 4,
+			"sections_instructor": "dos santos, pedro"
+		},
+		{
+			"sections_title": "cog/beh interven",
+			"sections_avg": 90,
+			"sections_pass": 5,
+			"sections_instructor": "nader, rami"
+		},
+		{
+			"sections_title": "cog/beh interven",
+			"sections_avg": 90,
+			"sections_pass": 4,
+			"sections_instructor": "alden, lynn"
+		},
+		{
+			"sections_title": "dev rehab prog",
+			"sections_avg": 90,
+			"sections_pass": 9,
+			"sections_instructor": "tba"
+		},
+		{
+			"sections_title": "intro sanskrit",
+			"sections_avg": 90,
+			"sections_pass": 4,
+			"sections_instructor": "hunter, thomas"
+		},
+		{
+			"sections_title": "soc work doc sem",
+			"sections_avg": 90,
+			"sections_pass": 7,
+			"sections_instructor": "stainton, timothy"
+		},
+		{
+			"sections_title": "bibliog & resrch",
+			"sections_avg": 90,
+			"sections_pass": 4,
+			"sections_instructor": "johnston, kirsty"
+		}
+	]
+}
