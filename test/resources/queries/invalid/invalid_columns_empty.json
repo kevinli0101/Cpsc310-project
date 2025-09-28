@@ -1,0 +1,11 @@
+{
+	"title": "Query missing OPTIONS",
+	"input": {
+		"WHERE": {},
+		"OPTIONS": {
+			"COLUMNS": []
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

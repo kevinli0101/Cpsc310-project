@@ -1,0 +1,19 @@
+{
+	"title": "Query referencing nonexistent dataset",
+	"input": {
+		"WHERE": {
+			"IS": {
+				"ubc_dept": "cpsc"
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"totally_valid_dataset_dept",
+				"totally_valid_dataset_avg"
+			],
+			"ORDER": "totally_valid_dataset_avg"
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}
