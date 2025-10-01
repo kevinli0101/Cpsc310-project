@@ -2,6 +2,9 @@ import { IInsightFacade, InsightDataset, InsightDatasetKind, InsightError, Insig
 import JSZip from "jszip";
 // import { fail } from "node:assert";
 
+import { promises as fs } from "fs";
+import path from "path";
+
 /**
  * This is the main programmatic entry point for the project.
  * Method documentation is in IInsightFacade
@@ -17,6 +20,11 @@ export default class InsightFacade implements IInsightFacade {
 		}
 		// Check for duplicates
 		if (this._datasets.map((ds) => ds.id).includes(id)) {
+			throw new InsightError("Duplicate ID!");
+		}
+
+		// Check if the zipfile exists
+		if (await zipExists(id)) {
 			throw new InsightError("Duplicate ID!");
 		}
 
@@ -49,6 +57,24 @@ export default class InsightFacade implements IInsightFacade {
 	public async listDatasets(): Promise<InsightDataset[]> {
 		// TODO: Remove this once you implement the methods!
 		throw new Error(`InsightFacadeImpl::listDatasets is unimplemented!`);
+	}
+}
+
+// Path to archives where zip files store
+function dataRoot(): string {
+	return path.resolve(__dirname, "../../test/resources/archives");
+}
+
+// Path of the zipfile in archives
+const zipPathOf = (id: string) => path.join(dataRoot(), `${id}.zip`);
+
+// Check if given zipfile exist
+async function zipExists(id: string): Promise<boolean> {
+	try {
+		await fs.access(zipPathOf(id));
+		return true;
+	} catch {
+		return false;
 	}
 }
 
