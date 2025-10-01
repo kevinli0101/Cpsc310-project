@@ -38,9 +38,12 @@ export default class InsightFacade implements IInsightFacade {
 
 		const sections = await extractSectionsFromZip(zip, id);
 
-		// FIXME: temp dummy values
-		const numRows = 0;
-		//const sections = [new DummySection()];
+		if (sections.length === 0) {
+			await safeUnlink(zipPathOf(id));
+			throw new InsightError("Invalid content: no valid sections.");
+		}
+
+		const numRows = sections.length;
 		const ds = new DatasetObject(id, kind, numRows);
 		ds.sections = sections;
 
@@ -101,6 +104,14 @@ async function extractSectionsFromZip(zip: JSZip, datasetId: string): Promise<Se
 	}
 
 	return sections;
+}
+
+//
+async function safeUnlink(p: string) {
+	try {
+		await fs.unlink(p);
+	} catch {
+	}
 }
 
 // For the given array of information, check if any of the information is undefined and return the array to an instance of class Section.
