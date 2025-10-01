@@ -28,14 +28,19 @@ export default class InsightFacade implements IInsightFacade {
 			throw new InsightError("Duplicate ID!");
 		}
 
+		await saveZipToDisk(id, content);
+
 		const zipData = Buffer.from(content, "base64");
 		const zip = await JSZip.loadAsync(zipData);
 		if (!zip.folder("courses")) {
 			throw new InsightError("Invalid content!");
 		}
+
+		const sections = await extractSectionsFromZip(zip, id);
+
 		// FIXME: temp dummy values
 		const numRows = 0;
-		const sections = [new DummySection()];
+		//const sections = [new DummySection()];
 		const ds = new DatasetObject(id, kind, numRows);
 		ds.sections = sections;
 
@@ -58,6 +63,90 @@ export default class InsightFacade implements IInsightFacade {
 		// TODO: Remove this once you implement the methods!
 		throw new Error(`InsightFacadeImpl::listDatasets is unimplemented!`);
 	}
+}
+
+// Get all the file and store into entries. Then we use toSection to change the information in the file to Section.
+// Finally we store the section to sections and return it.
+async function extractSectionsFromZip(zip: JSZip, datasetId: string): Promise<Section[]> {
+	const entries = zip.filter((relPath, file) => {
+		if (file.dir) return false;
+		if (relPath.endsWith("/")) return false;
+		if (relPath.startsWith("__MACOSX/")) return false;
+		return true;
+	});
+
+	const sections: Section[] = [];
+
+	for (const e of entries) {
+		let text: string;
+		try {
+			text = await e.async("string");
+		} catch {
+			continue;
+		}
+
+		let parsed: any;
+		try {
+			parsed = JSON.parse(text);
+		} catch {
+			continue;
+		}
+
+		const rows = Array.isArray(parsed?.result) ? parsed.result : [];
+
+		for (const row of rows) {
+			const s = toSection(datasetId, row);
+			if (s) sections.push(s);
+		}
+	}
+
+	return sections;
+}
+
+// For the given array of information, check if any of the information is undefined and return the array to an instance of class Section.
+function toSection(datasetId: string, r: any): Section | null {
+	if (
+		typeof r !== "object" ||
+		r === null ||
+		r.Subject === undefined ||
+		r.Course === undefined ||
+		r.Avg === undefined ||
+		r.Professor === undefined ||
+		r.Title === undefined ||
+		r.Pass === undefined ||
+		r.Fail === undefined ||
+		r.Audit === undefined ||
+		r.id === undefined ||
+		r.Year === undefined ||
+		r.Section === undefined
+	) {
+		return null;
+	}
+	const year = String(r.Section).toLowerCase() === "overall" ? 1900 : Number(r.Year);
+	return new Section(
+		String(r.id),
+		datasetId,
+		String(r.Title),
+		String(r.Professor),
+		String(r.Subject),
+		year,
+		String(r.Course),
+		Number(r.Avg),
+		Number(r.Pass),
+		Number(r.Fail),
+		Number(r.Audit)
+	);
+}
+
+// Make sure the dictionary exist
+async function ensureDir(p: string) {
+	await fs.mkdir(p, { recursive: true });
+}
+
+// Make sure the dataRoot still exist and then save the zip to archives
+async function saveZipToDisk(id: string, base64: string): Promise<void> {
+	await ensureDir(dataRoot());
+	await fs.writeFile(zipPathOf(id), Buffer.from(base64, "base64"));
 }
 
 // Path to archives where zip files store
