@@ -18,10 +18,6 @@ export default class InsightFacade implements IInsightFacade {
 		if (id.match("^(?!\\s*$)[^_]+$") === null) {
 			throw new InsightError("Invalid ID!");
 		}
-		// Check for duplicates
-		if (this._datasets.map((ds) => ds.id).includes(id)) {
-			throw new InsightError("Duplicate ID!");
-		}
 
 		// Check if the zipfile exists
 		if (await zipExists(id)) {
