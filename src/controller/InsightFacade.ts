@@ -4,6 +4,7 @@ import JSZip from "jszip";
 
 import { promises as fs } from "fs";
 import path from "path";
+import { DummySection, Section } from "./InsightFacadeSection";
 
 /**
  * This is the main programmatic entry point for the project.
@@ -70,8 +71,7 @@ async function extractSectionsFromZip(zip: JSZip, datasetId: string): Promise<Se
 	const entries = zip.filter((relPath, file) => {
 		if (file.dir) return false;
 		if (relPath.endsWith("/")) return false;
-		if (relPath.startsWith("__MACOSX/")) return false;
-		return true;
+		return !relPath.startsWith("__MACOSX/");
 	});
 
 	const sections: Section[] = [];
@@ -79,7 +79,7 @@ async function extractSectionsFromZip(zip: JSZip, datasetId: string): Promise<Se
 	for (const e of entries) {
 		let text: string;
 		try {
-			text = await e.async("string");
+			text = await e.async("string"); // FIXME: use Promise.all(...)
 		} catch {
 			continue;
 		}
@@ -103,11 +103,10 @@ async function extractSectionsFromZip(zip: JSZip, datasetId: string): Promise<Se
 }
 
 //
-async function safeUnlink(p: string) {
+async function safeUnlink(p: string): Promise<void> {
 	try {
 		await fs.unlink(p);
-	} catch {
-	}
+	} catch {}
 }
 
 // For the given array of information, check if any of the information is undefined and return the array to an instance of class Section.
@@ -129,7 +128,8 @@ function toSection(datasetId: string, r: any): Section | null {
 	) {
 		return null;
 	}
-	const year = String(r.Section).toLowerCase() === "overall" ? 1900 : Number(r.Year);
+	const MIN_YEAR = 1900;
+	const year: number = String(r.Section).toLowerCase() === "overall" ? MIN_YEAR : Number(r.Year);
 	return new Section(
 		String(r.id),
 		datasetId,
@@ -146,7 +146,7 @@ function toSection(datasetId: string, r: any): Section | null {
 }
 
 // Make sure the dictionary exist
-async function ensureDir(p: string) {
+async function ensureDir(p: string): Promise<void> {
 	await fs.mkdir(p, { recursive: true });
 }
 
@@ -162,7 +162,7 @@ function dataRoot(): string {
 }
 
 // Path of the zipfile in archives
-const zipPathOf = (id: string) => path.join(dataRoot(), `${id}.zip`);
+const zipPathOf = (id: string): string => path.join(dataRoot(), `${id}.zip`);
 
 // Check if given zipfile exist
 async function zipExists(id: string): Promise<boolean> {
@@ -171,252 +171,6 @@ async function zipExists(id: string): Promise<boolean> {
 		return true;
 	} catch {
 		return false;
-	}
-}
-
-// Section Object for Querying
-class Section {
-	private _uuid: string;
-	private _id: string;
-	private _title: string;
-	private _instructor: string;
-	private _dept: string;
-	private _year: number;
-	private _course: string;
-	private _avg: number;
-	private _pass: number;
-	private _fail: number;
-	private _audit: number;
-
-	constructor(
-		uuid: string,
-		id: string,
-		title: string,
-		instructor: string,
-		dept: string,
-		year: number,
-		course: string,
-		avg: number,
-		pass: number,
-		_fail: number,
-		audit: number
-	) {
-		this._uuid = uuid;
-		this._id = id;
-		this._title = title;
-		this._instructor = instructor;
-		this._dept = dept;
-		this._year = year;
-		this._course = course;
-		this._avg = avg;
-		this._pass = pass;
-		this._fail = _fail;
-		this._audit = audit;
-	}
-
-	public get uuid(): string {
-		return this._uuid;
-	}
-
-	public set uuid(value: string) {
-		this._uuid = value;
-	}
-
-	public get id(): string {
-		return this._id;
-	}
-
-	public set id(value: string) {
-		this._id = value;
-	}
-
-	public get title(): string {
-		return this._title;
-	}
-
-	public set title(value: string) {
-		this._title = value;
-	}
-
-	public get instructor(): string {
-		return this._instructor;
-	}
-
-	public set instructor(value: string) {
-		this._instructor = value;
-	}
-
-	public get dept(): string {
-		return this._dept;
-	}
-
-	public set dept(value: string) {
-		this._dept = value;
-	}
-
-	public get year(): number {
-		return this._year;
-	}
-
-	public set year(value: number) {
-		this._year = value;
-	}
-
-	public get course(): string {
-		return this._course;
-	}
-
-	public set course(value: string) {
-		this._course = value;
-	}
-
-	public get avg(): number {
-		return this._avg;
-	}
-
-	public set avg(value: number) {
-		this._avg = value;
-	}
-
-	public get pass(): number {
-		return this._pass;
-	}
-
-	public set pass(value: number) {
-		this._pass = value;
-	}
-
-	public get fail(): number {
-		return this._fail;
-	}
-
-	public set fail(value: number) {
-		this._fail = value;
-	}
-
-	public get audit(): number {
-		return this._audit;
-	}
-
-	public set audit(value: number) {
-		this._audit = value;
-	}
-}
-
-// Testing object for Sections
-class DummySection {
-	private _uuid: string;
-	private _id: string;
-	private _title: string;
-	private _instructor: string;
-	private _dept: string;
-	private _year: number;
-	private _course: string;
-	private _avg: number;
-	private _pass: number;
-	private _fail: number;
-	private _audit: number;
-
-	constructor() {
-		this._uuid = "dummy";
-		this._id = "dummy";
-		this._title = "dummy";
-		this._instructor = "dummy";
-		this._dept = "dummy";
-		this._year = 0;
-		this._course = "dummy";
-		this._avg = 0;
-		this._pass = 0;
-		this._fail = 0;
-		this._audit = 0;
-	}
-
-	public get uuid(): string {
-		return this._uuid;
-	}
-
-	public set uuid(value: string) {
-		this._uuid = value;
-	}
-
-	public get id(): string {
-		return this._id;
-	}
-
-	public set id(value: string) {
-		this._id = value;
-	}
-
-	public get title(): string {
-		return this._title;
-	}
-
-	public set title(value: string) {
-		this._title = value;
-	}
-
-	public get instructor(): string {
-		return this._instructor;
-	}
-
-	public set instructor(value: string) {
-		this._instructor = value;
-	}
-
-	public get dept(): string {
-		return this._dept;
-	}
-
-	public set dept(value: string) {
-		this._dept = value;
-	}
-
-	public get year(): number {
-		return this._year;
-	}
-
-	public set year(value: number) {
-		this._year = value;
-	}
-
-	public get course(): string {
-		return this._course;
-	}
-
-	public set course(value: string) {
-		this._course = value;
-	}
-
-	public get avg(): number {
-		return this._avg;
-	}
-
-	public set avg(value: number) {
-		this._avg = value;
-	}
-
-	public get pass(): number {
-		return this._pass;
-	}
-
-	public set pass(value: number) {
-		this._pass = value;
-	}
-
-	public get fail(): number {
-		return this._fail;
-	}
-
-	public set fail(value: number) {
-		this._fail = value;
-	}
-
-	public get audit(): number {
-		return this._audit;
-	}
-
-	public set audit(value: number) {
-		this._audit = value;
 	}
 }
 
