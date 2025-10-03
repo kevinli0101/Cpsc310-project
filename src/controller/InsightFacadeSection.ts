@@ -1,12 +1,11 @@
 // Section Object for Querying
 export class Section {
-	private _uuid: string;
-	private _id: string;
+	private _uuid: string; // Identifier for the section; id in File
+	private _id: string; // Course identifier; Course in File
 	private _title: string;
-	private _instructor: string;
-	private _dept: string;
+	private _instructor: string; // Professor in file
+	private _dept: string; // Subject in file
 	private _year: number;
-	private _course: string;
 	private _avg: number;
 	private _pass: number;
 	private _fail: number;
@@ -19,7 +18,6 @@ export class Section {
 		instructor: string,
 		dept: string,
 		year: number,
-		course: string,
 		avg: number,
 		pass: number,
 		_fail: number,
@@ -31,7 +29,6 @@ export class Section {
 		this._instructor = instructor;
 		this._dept = dept;
 		this._year = year;
-		this._course = course;
 		this._avg = avg;
 		this._pass = pass;
 		this._fail = _fail;
@@ -86,14 +83,6 @@ export class Section {
 		this._year = value;
 	}
 
-	public get course(): string {
-		return this._course;
-	}
-
-	public set course(value: string) {
-		this._course = value;
-	}
-
 	public get avg(): number {
 		return this._avg;
 	}
@@ -135,7 +124,6 @@ export class DummySection {
 	private _instructor: string;
 	private _dept: string;
 	private _year: number;
-	private _course: string;
 	private _avg: number;
 	private _pass: number;
 	private _fail: number;
@@ -148,7 +136,6 @@ export class DummySection {
 		this._instructor = "dummy";
 		this._dept = "dummy";
 		this._year = 0;
-		this._course = "dummy";
 		this._avg = 0;
 		this._pass = 0;
 		this._fail = 0;
@@ -201,14 +188,6 @@ export class DummySection {
 
 	public set year(value: number) {
 		this._year = value;
-	}
-
-	public get course(): string {
-		return this._course;
-	}
-
-	public set course(value: string) {
-		this._course = value;
 	}
 
 	public get avg(): number {
