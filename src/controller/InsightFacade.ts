@@ -1,9 +1,6 @@
 import { IInsightFacade, InsightDataset, InsightDatasetKind, InsightError, InsightResult } from "./IInsightFacade";
 import JSZip from "jszip";
-// import { fail } from "node:assert";
 
-// import { promises as fs } from "fs";
-// import path from "path";
 import { DummySection, Section } from "./InsightFacadeSection";
 
 /**
@@ -74,121 +71,72 @@ export default class InsightFacade implements IInsightFacade {
 			const p = fullPath.toLowerCase();
 			if (p.includes("__macosx/")) return false;
 			return p.startsWith("courses/");
-		  });
+		});
 
-		  const texts = await Promise.all(entries.map((e) => e.async("string").catch(() => null)));
+		const texts = await Promise.all(entries.map(async (e) => e.async("string").catch(() => null)));
 
-		  const sections: Section[] = [];
-		  for (const t of texts) {
+		const sections: Section[] = [];
+		for (const t of texts) {
 			if (!t) continue;
 			let obj: unknown;
 			try {
-			  obj = JSON.parse(t);
+				obj = JSON.parse(t);
 			} catch {
-			  continue;
+				continue;
 			}
 
-			const rows: unknown[] = Array.isArray((obj as any)?.result)
-			  ? ((obj as any).result as unknown[])
-			  : [];
+			const rows: unknown[] = Array.isArray((obj as any)?.result) ? ((obj as any).result as unknown[]) : [];
 
 			for (const row of rows) {
-			  const s = toSection(row as any);
-			  if (s) sections.push(s);
+				const s = toSection(row as any);
+				if (s) sections.push(s);
 			}
-		  }
+		}
 
-		  return sections;
+		return sections;
 	}
 }
-
-// async function safeUnlink(p: string): Promise<void> {
-// 	try {
-// 		await fs.unlink(p);
-// 	} catch {}
-// }
 
 // For the given array of information, check if any of the information is undefined and return the array to an instance of class Section.
 // Takes a JSON row and maps it to a Section object, return object or null
 function toSection(row: any): Section | null {
 	try {
-		const id = row.id;
-		const course = row.Course;
-		const title = row.Title;
-		const professor = row.Professor;
-		const subject = row.Subject;
-		const year = row.Year;
-		const avg = row.Avg;
-		const pass = row.Pass;
-		const fail = row.Fail;
-		const audit = row.Audit;
+		const id: string = String(row.id);
+		const course: string = String(row.Course);
+		const title: string = String(row.Title);
+		const professor: string = row.Professor ? String(row.Professor) : "";
+		const subject: string = String(row.Subject);
+		const year: number = parseYear(row.Year);
+		const avg: number = parseFloat(String(row.Avg)) || 0;
+		const pass: number = parseInt(String(row.Pass)) || 0;
+		const fail: number = parseInt(String(row.Fail)) || 0;
+		const audit: number = parseInt(String(row.Audit)) || 0;
 
 		if (!id || !course || !title || !subject || year === undefined) {
 			return null;
 		}
 
-		const MIN_YEAR = 1900;
-		let parsedYear: number;
-
-		if (String(year).toLowerCase() === "overall") {
-			parsedYear = MIN_YEAR;
-		} else {
-			parsedYear = parseInt(String(year));
-			if (isNaN(parsedYear)) {
-				parsedYear = MIN_YEAR;
-			}
-		}
-
-		const parsedAvg = parseFloat(String(avg)) || 0;
-		const parsedPass = parseInt(String(pass)) || 0;
-		const parsedFail = parseInt(String(fail)) || 0;
-		const parsedAudit = parseInt(String(audit)) || 0;
-
-		return new Section(
-			String(id),
-			String(course),
-			String(title),
-			professor ? String(professor) : "",
-			String(subject),
-			parsedYear,
-			parsedAvg,
-			parsedPass,
-			parsedFail,
-			parsedAudit
-		);
-	} catch (error) {
+		return new Section(id, course, title, professor, subject, year, avg, pass, fail, audit);
+	} catch {
 		return null;
 	}
 }
 
-// Make sure the directory exists
-// async function ensureDir(p: string): Promise<void> {
-// 	await fs.mkdir(p, { recursive: true });
-// }
+function parseYear(year: number): number {
+	const MIN_YEAR = 1900;
+	let parsedYear: number;
 
-// Make sure the dataRoot still exist and then save the zip to archives
-// async function saveZipToDisk(id: string, base64: string): Promise<void> {
-// 	await ensureDir(dataRoot());
-// 	await fs.writeFile(zipPathOf(id), Buffer.from(base64, "base64"));
-// }
+	if (String(year).toLowerCase() === "overall") {
+		parsedYear = MIN_YEAR;
+	} else {
+		parsedYear = parseInt(String(year));
+		if (isNaN(parsedYear)) {
+			parsedYear = MIN_YEAR;
+		}
+	}
 
-// Path to archives where zip files store
-// function dataRoot(): string {
-// 	return path.resolve(__dirname, "../../test/resources/archives");
-// }
-
-// Path of the zipfile in archives
-// const zipPathOf = (id: string): string => path.join(dataRoot(), `${id}.zip`);
-
-// Check if given zipfile exist
-// async function zipExists(id: string): Promise<boolean> {
-// 	try {
-// 		await fs.access(zipPathOf(id));
-// 		return true;
-// 	} catch {
-// 		return false;
-// 	}
-// }
+	return parsedYear;
+}
 
 class DatasetObject implements InsightDataset {
 	public id: string;
