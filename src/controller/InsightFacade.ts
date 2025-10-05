@@ -27,17 +27,21 @@ export default class InsightFacade implements IInsightFacade {
 			throw new InsightError("Duplicate ID!");
 		}
 
-		const zipData = Buffer.from(content, "base64");
-		// FIXME: ensure that parsed content directs to a valid zip file
-		const zip = await JSZip.loadAsync(zipData);
+		let zip: JSZip;
+		try {
+			const buf = Buffer.from(content, "base64");
+			// FIXME: ensure that parsed content directs to a valid zip file
+			zip = await JSZip.loadAsync(buf);
+		} catch {
+			throw new InsightError("Invalid content");
+		}
 
 		// const sections = await extractSectionsFromZip(zip, id);
 		const sections: Section[] = await this.parseSectionsFromZip(zip);
 
-		// if (sections.length === 0) {
-		// 	await safeUnlink(zipPathOf(id));
-		// 	throw new InsightError("Invalid content: no valid sections.");
-		// }
+		if (sections.length === 0) {
+			throw new InsightError("Invalid content: no valid sections.");
+		}
 
 		const numRows = sections.length;
 		const ds = new DatasetObject(id, kind, numRows);
@@ -65,72 +69,38 @@ export default class InsightFacade implements IInsightFacade {
 
 	// Map Zip rows to Section objects
 	private async parseSectionsFromZip(zip: JSZip): Promise<Section[]> {
-		const folder = zip.folder("courses");
-		if (!folder) {
-			throw new InsightError("Invalid content: no 'courses' folder!");
-		}
+		const entries = zip.filter((fullPath, file) => {
+			if (file.dir) return false;
+			const p = fullPath.toLowerCase();
+			if (p.includes("__macosx/")) return false;
+			return p.startsWith("courses/");
+		  });
 
-		const sections: Section[] = [];
-		const files = Object.keys(folder.files);
+		  const texts = await Promise.all(entries.map((e) => e.async("string").catch(() => null)));
 
-		await Promise.all(
-			files.map(async (filename) => {
-				if (filename.endsWith(".json")) {
-					const text = await folder.file(filename)?.async("string");
-					if (!text) return;
+		  const sections: Section[] = [];
+		  for (const t of texts) {
+			if (!t) continue;
+			let obj: unknown;
+			try {
+			  obj = JSON.parse(t);
+			} catch {
+			  continue;
+			}
 
-					const json = JSON.parse(text);
-					if (!json.result || !Array.isArray(json.result)) return;
+			const rows: unknown[] = Array.isArray((obj as any)?.result)
+			  ? ((obj as any).result as unknown[])
+			  : [];
 
-					for (const row of json.result) {
-						// Check mandatory fields
-						const section = toSection(row);
-						if (section) sections.push(section);
-					}
-				}
-			})
-		);
+			for (const row of rows) {
+			  const s = toSection(row as any);
+			  if (s) sections.push(s);
+			}
+		  }
 
-		return sections;
+		  return sections;
 	}
 }
-
-// Get all the file and store into entries. Then we use toSection to change the information in the file to Section.
-// Finally we store the section to sections and return it.
-// async function extractSectionsFromZip(zip: JSZip, datasetId: string): Promise<Section[]> {
-// 	const entries = zip.filter((relPath, file) => {
-// 		if (file.dir) return false;
-// 		if (relPath.endsWith("/")) return false;
-// 		return !relPath.startsWith("__MACOSX/");
-// 	});
-//
-// 	const sections: Section[] = [];
-//
-// 	for (const e of entries) {
-// 		let text: string;
-// 		try {
-// 			text = await e.async("string");
-// 		} catch {
-// 			continue;
-// 		}
-//
-// 		let parsed: any;
-// 		try {
-// 			parsed = JSON.parse(text);
-// 		} catch {
-// 			continue;
-// 		}
-//
-// 		const rows = Array.isArray(parsed?.result) ? parsed.result : [];
-//
-// 		for (const row of rows) {
-// 			const s = toSection(datasetId, row);
-// 			if (s) sections.push(s);
-// 		}
-// 	}
-//
-// 	return sections;
-// }
 
 // async function safeUnlink(p: string): Promise<void> {
 // 	try {
@@ -141,35 +111,54 @@ export default class InsightFacade implements IInsightFacade {
 // For the given array of information, check if any of the information is undefined and return the array to an instance of class Section.
 // Takes a JSON row and maps it to a Section object, return object or null
 function toSection(row: any): Section | null {
-	if (
-		row !== null &&
-		row.id !== undefined && // uuid
-		row.Course !== undefined && // id
-		row.Title !== undefined &&
-		row.Professor !== undefined && // instructor
-		row.Subject !== undefined && // section
-		row.Year !== undefined &&
-		row.Avg !== undefined &&
-		row.Pass !== undefined &&
-		row.Fail !== undefined &&
-		row.Audit !== undefined
-	) {
+	try {
+		const id = row.id;
+		const course = row.Course;
+		const title = row.Title;
+		const professor = row.Professor;
+		const subject = row.Subject;
+		const year = row.Year;
+		const avg = row.Avg;
+		const pass = row.Pass;
+		const fail = row.Fail;
+		const audit = row.Audit;
+
+		if (!id || !course || !title || !subject || year === undefined) {
+			return null;
+		}
+
 		const MIN_YEAR = 1900;
-		const year: number = String(row.Section).toLowerCase() === "overall" ? MIN_YEAR : Number(row.Year);
+		let parsedYear: number;
+
+		if (String(year).toLowerCase() === "overall") {
+			parsedYear = MIN_YEAR;
+		} else {
+			parsedYear = parseInt(String(year));
+			if (isNaN(parsedYear)) {
+				parsedYear = MIN_YEAR;
+			}
+		}
+
+		const parsedAvg = parseFloat(String(avg)) || 0;
+		const parsedPass = parseInt(String(pass)) || 0;
+		const parsedFail = parseInt(String(fail)) || 0;
+		const parsedAudit = parseInt(String(audit)) || 0;
+
 		return new Section(
-			String(row.id),
-			String(row.Course),
-			String(row.Title),
-			String(row.Professor),
-			String(row.Subject),
-			year,
-			Number(row.Avg),
-			Number(row.Pass),
-			Number(row.Fail),
-			Number(row.Audit)
+			String(id),
+			String(course),
+			String(title),
+			professor ? String(professor) : "",
+			String(subject),
+			parsedYear,
+			parsedAvg,
+			parsedPass,
+			parsedFail,
+			parsedAudit
 		);
+	} catch (error) {
+		return null;
 	}
-	return null;
 }
 
 // Make sure the directory exists
