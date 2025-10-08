@@ -7,6 +7,7 @@ import {
 	ResultTooLargeError,
 } from "../../src/controller/IInsightFacade";
 import InsightFacade from "../../src/controller/InsightFacade";
+import { DummySection, Section } from "../../src/controller/InsightFacadeSection";
 import { clearDisk, getContentFromArchives, loadTestQuery } from "../TestUtil";
 
 import { expect, use } from "chai";
@@ -39,6 +40,84 @@ describe("InsightFacade", function () {
 
 		// Just in case there is anything hanging around from a previous run of the test suite
 		await clearDisk();
+	});
+
+	describe("SectionObject", function () {
+		it("create a Section Object", function () {
+			const testSection = new Section("uuid", "id", "title", "instructor", "dept", 2025, 70, 50, 5, 5);
+			expect(testSection.uuid).to.equal("uuid");
+			expect(testSection.id).to.equal("id");
+			expect(testSection.title).to.equal("title");
+			expect(testSection.instructor).to.equal("instructor");
+			expect(testSection.dept).to.equal("dept");
+			expect(testSection.year).to.equal(2025);
+			expect(testSection.avg).to.equal(70);
+			expect(testSection.pass).to.equal(50);
+			expect(testSection.fail).to.equal(5);
+			expect(testSection.audit).to.equal(5);
+		});
+
+		it("create a DummySection object", function () {
+			const dummySection = new DummySection();
+			expect(dummySection.uuid).to.equal("dummy");
+			expect(dummySection.id).to.equal("dummy");
+			expect(dummySection.title).to.equal("dummy");
+			expect(dummySection.instructor).to.equal("dummy");
+			expect(dummySection.dept).to.equal("dummy");
+			expect(dummySection.year).to.equal(0);
+			expect(dummySection.avg).to.equal(0);
+			expect(dummySection.pass).to.equal(0);
+			expect(dummySection.fail).to.equal(0);
+			expect(dummySection.audit).to.equal(0);
+		});
+
+		it("set all Section object fields", function () {
+			const testSection = new Section("uuid", "id", "title", "instructor", "dept", 2025, 70, 50, 5, 5);
+			testSection.uuid = "abc";
+			testSection.id = "123";
+			testSection.title = "Software";
+			testSection.instructor = "Trudeau";
+			testSection.dept = "CPSC";
+			testSection.year = 2030;
+			testSection.avg = 100;
+			testSection.pass = 1;
+			testSection.fail = 0;
+			testSection.audit = 0;
+			expect(testSection.uuid).to.equal("abc");
+			expect(testSection.id).to.equal("123");
+			expect(testSection.title).to.equal("Software");
+			expect(testSection.instructor).to.equal("Trudeau");
+			expect(testSection.dept).to.equal("CPSC");
+			expect(testSection.year).to.equal(2030);
+			expect(testSection.avg).to.equal(100);
+			expect(testSection.pass).to.equal(1);
+			expect(testSection.fail).to.equal(0);
+			expect(testSection.audit).to.equal(0);
+		});
+
+		it("set all DummySection object fields", function () {
+			const dummySection = new DummySection();
+			dummySection.uuid = "uuid";
+			dummySection.id = "id";
+			dummySection.title = "title";
+			dummySection.instructor = "instructor";
+			dummySection.dept = "dept";
+			dummySection.year = 2025;
+			dummySection.avg = 70;
+			dummySection.pass = 50;
+			dummySection.fail = 5;
+			dummySection.audit = 5;
+			expect(dummySection.uuid).to.equal("uuid");
+			expect(dummySection.id).to.equal("id");
+			expect(dummySection.title).to.equal("title");
+			expect(dummySection.instructor).to.equal("instructor");
+			expect(dummySection.dept).to.equal("dept");
+			expect(dummySection.year).to.equal(2025);
+			expect(dummySection.avg).to.equal(70);
+			expect(dummySection.pass).to.equal(50);
+			expect(dummySection.fail).to.equal(5);
+			expect(dummySection.audit).to.equal(5);
+		});
 	});
 
 	describe("AddDataset", function () {
