@@ -1,6 +1,7 @@
 import { IInsightFacade, InsightDataset, InsightDatasetKind, InsightError, InsightResult } from "./IInsightFacade";
 import JSZip from "jszip";
 
+import { QueryHelpers } from "./QueryHelpers";
 import { DummySection, Section } from "./InsightFacadeSection";
 
 /**
@@ -56,9 +57,8 @@ export default class InsightFacade implements IInsightFacade {
 	}
 
 	public async performQuery(query: unknown): Promise<InsightResult[]> {
-		// filler
-		const stub: InsightResult = { id: "stub", value: "stub" };
-		return [stub];
+		const runQuery = new QueryHelpers(this._datasets as any);
+		return runQuery.run(query as any);
 	}
 
 	public async listDatasets(): Promise<InsightDataset[]> {
