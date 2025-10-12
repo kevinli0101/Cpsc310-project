@@ -202,16 +202,16 @@ describe("InsightFacade", function () {
 			expect(result).to.have.members(["ubc", "aanb"]);
 		});
 
-		// it("should successfully persist added dataset", async function () {
-		// 	await facade.addDataset("aanb", aanbSections, InsightDatasetKind.Sections);
+		it("should successfully persist added dataset", async function () {
+			await facade.addDataset("aanb", aanbSections, InsightDatasetKind.Sections);
 
-		// 	const newFacade: IInsightFacade = new InsightFacade();
-		// 	try {
-		// 		await newFacade.removeDataset("aanb");
-		// 	} catch {
-		// 		expect.fail("Error should not have been thrown");
-		// 	}
-		// });
+			const newFacade: IInsightFacade = new InsightFacade();
+			try {
+				await newFacade.removeDataset("aanb");
+			} catch {
+				expect.fail("Error should not have been thrown");
+			}
+		});
 
 		it("should fail to add an empty dataset", async function () {
 			try {
