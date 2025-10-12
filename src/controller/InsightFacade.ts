@@ -10,6 +10,7 @@ import * as path from "node:path";
 import * as fs from "node:fs/promises";
 import JSZip = require("jszip");
 
+import { QueryHelpers } from "./QueryHelpers";
 import { DummySection, Section } from "./InsightFacadeSection";
 const DATA_DIR: string = path.resolve(__dirname, "../../data");
 
@@ -140,9 +141,8 @@ export default class InsightFacade implements IInsightFacade {
 	}
 
 	public async performQuery(query: unknown): Promise<InsightResult[]> {
-		// filler
-		const stub: InsightResult = { id: "stub", value: "stub" };
-		return [stub];
+		const runQuery = new QueryHelpers(this._datasets as any);
+		return runQuery.run(query as any);
 	}
 
 	public async listDatasets(): Promise<InsightDataset[]> {
