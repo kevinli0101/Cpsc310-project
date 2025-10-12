@@ -1,3 +1,17 @@
+//Json object for persistency
+export type SectionDTO = {
+	uuid: string;
+	id: string;
+	title: string;
+	instructor: string;
+	dept: string;
+	year: number;
+	avg: number;
+	pass: number;
+	fail: number;
+	audit: number;
+};
+
 // Section Object for Querying
 export class Section {
 	private _uuid: string; // Identifier for the section; id in File
@@ -33,6 +47,27 @@ export class Section {
 		this._pass = pass;
 		this._fail = _fail;
 		this._audit = audit;
+	}
+
+	// Create a Section object from json file
+	public static fromJSON(d: SectionDTO): Section {
+		return new Section(d.uuid, d.id, d.title, d.instructor, d.dept, d.year, d.avg, d.pass, d.fail, d.audit);
+	}
+
+	// Create an object from class Section to json file
+	public toJSON(): SectionDTO {
+		return {
+			uuid: this._uuid,
+			id: this._id,
+			title: this._title,
+			instructor: this._instructor,
+			dept: this._dept,
+			year: this._year,
+			avg: this._avg,
+			pass: this._pass,
+			fail: this._fail,
+			audit: this._audit,
+		};
 	}
 
 	public get uuid(): string {

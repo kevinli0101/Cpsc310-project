@@ -1,7 +1,66 @@
-import { IInsightFacade, InsightDataset, InsightDatasetKind, InsightError, InsightResult } from "./IInsightFacade";
-import JSZip from "jszip";
+import {
+	IInsightFacade,
+	InsightDataset,
+	InsightDatasetKind,
+	InsightError,
+	InsightResult,
+	NotFoundError,
+} from "./IInsightFacade";
+import * as path from "node:path";
+import * as fs from "node:fs/promises";
+import JSZip = require("jszip");
 
 import { DummySection, Section } from "./InsightFacadeSection";
+const DATA_DIR: string = path.resolve(__dirname, "../../data");
+
+type StoredSection = {
+	uuid: string;
+	id: string;
+	title: string;
+	instructor: string;
+	dept: string;
+	year: number;
+	avg: number;
+	pass: number;
+	fail: number;
+	audit: number;
+};
+
+export interface StoredDataset {
+	kind: InsightDatasetKind;
+	rows: StoredSection[];
+}
+
+export async function writeDatasetToDisk(id: string, kind: InsightDatasetKind, sections: Section[]): Promise<void> {
+	await fs.mkdir(DATA_DIR, { recursive: true });
+
+	const rows: StoredSection[] = [];
+	for (const s of sections) {
+		const row: StoredSection = {
+			uuid: s.uuid,
+			id: s.id,
+			title: s.title,
+			instructor: s.instructor,
+			dept: s.dept,
+			year: s.year,
+			avg: s.avg,
+			pass: s.pass,
+			fail: s.fail,
+			audit: s.audit,
+		};
+		rows.push(row);
+	}
+
+	const payload: StoredDataset = {
+		kind: kind,
+		rows: rows,
+	};
+
+	const fileName: string = id + ".json";
+	const filePath: string = path.join(DATA_DIR, fileName);
+
+	await fs.writeFile(filePath, JSON.stringify(payload));
+}
 
 /**
  * This is the main programmatic entry point for the project.
@@ -40,6 +99,8 @@ export default class InsightFacade implements IInsightFacade {
 			throw new InsightError("Invalid content: no valid sections.");
 		}
 
+		await writeDatasetToDisk(id, kind, sections);
+
 		const numRows = sections.length;
 		const ds = new DatasetObject(id, kind, numRows);
 		ds.sections = sections;
@@ -50,8 +111,31 @@ export default class InsightFacade implements IInsightFacade {
 	}
 
 	public async removeDataset(id: string): Promise<string> {
-		this._datasets.delete(id);
-		// go into cache also
+		if (id.match("^(?!\\s*$)[^_]+$") === null) {
+			throw new InsightError("Invalid ID!");
+		}
+
+		const filePath: string = path.join(DATA_DIR, id + ".json");
+		let existedSomewhere: boolean = false;
+
+		if (this._datasets.has(id)) {
+			this._datasets.delete(id);
+			existedSomewhere = true;
+		}
+
+		try {
+			await fs.unlink(filePath);
+			existedSomewhere = true;
+		} catch (e: any) {
+			if (e && e.code !== "ENOENT") {
+				throw e;
+			}
+		}
+
+		if (!existedSomewhere) {
+			throw new NotFoundError("Dataset not found");
+		}
+
 		return id;
 	}
 
@@ -62,7 +146,80 @@ export default class InsightFacade implements IInsightFacade {
 	}
 
 	public async listDatasets(): Promise<InsightDataset[]> {
-		return Array.from(this._datasets.values());
+		const result: InsightDataset[] = [];
+		const seenIds = new Set<string>();
+
+		this._datasets.forEach((ds, id) => {
+			result.push({ id: id, kind: ds.kind, numRows: ds.numRows });
+			seenIds.add(id);
+		});
+
+		const fromDisk = await this.collectDatasetsFromDisk(seenIds);
+		for (const ds of fromDisk) {
+			result.push(ds);
+		}
+
+		return result;
+	}
+
+	private async collectDatasetsFromDisk(seen: Set<string>): Promise<InsightDataset[]> {
+		const out: InsightDataset[] = [];
+
+		await fs.mkdir(DATA_DIR, { recursive: true });
+
+		const entries = await fs.readdir(DATA_DIR, { withFileTypes: true });
+
+		const candidates: Array<{ id: string; filePath: string }> = [];
+		for (const ent of entries) {
+			if (!ent.isFile()) {
+				continue;
+			}
+			if (!ent.name.endsWith(".json")) {
+				continue;
+			}
+
+			const id = path.parse(ent.name).name;
+
+			if (seen.has(id)) {
+				continue;
+			}
+
+			const filePath = path.join(DATA_DIR, ent.name);
+			candidates.push({ id, filePath });
+		}
+
+		const tasks: Array<Promise<InsightDataset | null>> = [];
+		for (const c of candidates) {
+			tasks.push(this.readDatasetFile(c.filePath, c.id));
+		}
+
+		const results = await Promise.all(tasks);
+		for (const r of results) {
+			if (r !== null) {
+				out.push(r);
+				seen.add(r.id);
+			}
+		}
+
+		return out;
+	}
+
+	private async readDatasetFile(filePath: string, id: string): Promise<InsightDataset | null> {
+		try {
+			const text = await fs.readFile(filePath, "utf8");
+			const parsed = JSON.parse(text) as StoredDataset;
+
+			if (!Array.isArray(parsed?.rows)) {
+				return null;
+			}
+
+			const kind: InsightDatasetKind = parsed.kind !== undefined ? parsed.kind : InsightDatasetKind.Sections;
+
+			const numRows = parsed.rows.length;
+			return { id, kind, numRows };
+		} catch {
+			return null;
+		}
 	}
 
 	// Map Zip rows to Section objects
