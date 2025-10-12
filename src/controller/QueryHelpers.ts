@@ -40,7 +40,7 @@ export class QueryHelpers {
 
 		// Use dataset’s section array as our working data
 		let rows: any[] = [];
-		if (ds && ds.sections) {
+		if (ds?.sections) {
 			rows = ds.sections;
 		}
 
@@ -200,7 +200,7 @@ export class QueryHelpers {
 	private applyOrderInPlace(results: InsightResult[], order: any): void {
 		// Written by AI: START
 		const arr = results.map((r, i) => ({ r, i }));
-		const cmpAny = (a: any, b: any) => (a === b ? 0 : a < b ? -1 : 1);
+		const cmpAny = (a: any, b: any): number => (a === b ? 0 : a < b ? -1 : 1);
 
 		if (typeof order === "string") {
 			const k = order;
