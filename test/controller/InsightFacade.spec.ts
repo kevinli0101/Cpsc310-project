@@ -140,8 +140,9 @@ describe("InsightFacade", function () {
 		});
 
 		it("should reject duplicate id that already exists on disk (new instance)", async function () {
-			await facade.addDataset("aanb", aanbSections, InsightDatasetKind.Sections);
-			const fresh: IInsightFacade = new InsightFacade();
+			await facade.addDataset("aanb", aanbSections, InsightDatasetKind.Sections);  // add the data into the Disk
+			const fresh: IInsightFacade = new InsightFacade();  // New instance which doesn't have aanb object in it file.
+			// check it reject since there is same id in the Disk.
 			try {
 			  await fresh.addDataset("aanb", aanbSections, InsightDatasetKind.Sections);
 			  expect.fail("Should have thrown!");
@@ -244,6 +245,7 @@ describe("InsightFacade", function () {
 			await clearDisk();
 			facade = new InsightFacade();
 		});
+		// adding for checking the uncover branches.
 		it("should ignore directories, non-json files, malformed json, and bad shape json", async function () {
 			await fs.mkdir(DATA_DIR, { recursive: true });
 			await fs.mkdir(path.join(DATA_DIR, "subdir"));
@@ -302,8 +304,10 @@ describe("InsightFacade", function () {
 			await clearDisk();
 			facade = new InsightFacade();
 		});
+		// Adding to check the branch that throws and error but no ENOENT errors.
 		it("should rethrow non-ENOENT fs errors (e.g., EISDIR)", async function () {
 			await fs.mkdir(DATA_DIR, { recursive: true });
+			// mkdir makes a directory except files
 			await fs.mkdir(path.join(DATA_DIR, "weird.json"));
 			const f = new InsightFacade();
 			await expect(f.removeDataset("weird")).to.be.rejected;
