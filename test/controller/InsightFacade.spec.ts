@@ -9,7 +9,11 @@ import {
 import InsightFacade from "../../src/controller/InsightFacade";
 import { DummySection, Section } from "../../src/controller/InsightFacadeSection";
 import { clearDisk, getContentFromArchives, loadTestQuery } from "../TestUtil";
+import * as path from "node:path";
+import * as fs from "node:fs/promises";
 
+
+const DATA_DIR: string = path.resolve(__dirname, "../../data");
 import { expect, use } from "chai";
 import chaiAsPromised from "chai-as-promised";
 
@@ -134,6 +138,18 @@ describe("InsightFacade", function () {
 				expect(err).to.be.an.instanceOf(InsightError);
 			}
 		});
+
+		it("should reject duplicate id that already exists on disk (new instance)", async function () {
+			await facade.addDataset("aanb", aanbSections, InsightDatasetKind.Sections);
+			const fresh: IInsightFacade = new InsightFacade();
+			try {
+			  await fresh.addDataset("aanb", aanbSections, InsightDatasetKind.Sections);
+			  expect.fail("Should have thrown!");
+			} catch (err) {
+			  expect(err).to.be.an.instanceOf(InsightError);
+			}
+		  });
+
 		it("should reject with an id containing only whitespace", async function () {
 			try {
 				await facade.addDataset(" ", aanbSections, InsightDatasetKind.Sections);
@@ -228,6 +244,30 @@ describe("InsightFacade", function () {
 			await clearDisk();
 			facade = new InsightFacade();
 		});
+		it("should ignore directories, non-json files, malformed json, and bad shape json", async function () {
+			await fs.mkdir(DATA_DIR, { recursive: true });
+			await fs.mkdir(path.join(DATA_DIR, "subdir"));
+			await fs.writeFile(path.join(DATA_DIR, "readme.txt"), "hello");
+			await fs.writeFile(path.join(DATA_DIR, "bad.json"), "not-json");
+			await fs.writeFile(
+			  path.join(DATA_DIR, "badshape.json"),
+			  JSON.stringify({ kind: "sections", rows: {} })
+			);
+			const f = new InsightFacade();
+			const datasets = await f.listDatasets();
+			expect(datasets).to.be.empty;
+		});
+		it("should list datasets from disk in a fresh instance", async function () {
+			await facade.addDataset("ubc", aanbSections, InsightDatasetKind.Sections);
+			const fresh = new InsightFacade();
+			const datasets = await fresh.listDatasets();
+			expect(datasets).to.have.length(1);
+			expect(datasets[0]).to.include({
+			  id: "ubc",
+			  kind: InsightDatasetKind.Sections,
+			});
+			expect(datasets[0].numRows).to.be.greaterThan(0);
+		  });
 		it("should successfully list an empty list", async function () {
 			const datasets = await facade.listDatasets();
 
@@ -261,6 +301,21 @@ describe("InsightFacade", function () {
 		beforeEach(async function () {
 			await clearDisk();
 			facade = new InsightFacade();
+		});
+		it("should rethrow non-ENOENT fs errors (e.g., EISDIR)", async function () {
+			await fs.mkdir(DATA_DIR, { recursive: true });
+			await fs.mkdir(path.join(DATA_DIR, "weird.json"));
+			const f = new InsightFacade();
+			await expect(f.removeDataset("weird")).to.be.rejected;
+		});
+		it("should succeed removing when only in-memory exists and no file on disk (covers ENOENT branch)", async function () {
+			const f = new InsightFacade();
+			await f.addDataset("aanb", aanbSections, InsightDatasetKind.Sections);
+			await fs.rm(path.join(DATA_DIR, "aanb.json"), { force: true });
+			const removed = await f.removeDataset("aanb");
+			expect(removed).to.equal("aanb");
+			const after = await f.listDatasets();
+			expect(after).to.be.empty;
 		});
 		it("should fail to remove non-existent dataset", async function () {
 			try {

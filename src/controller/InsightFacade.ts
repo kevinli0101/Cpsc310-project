@@ -83,6 +83,16 @@ export default class InsightFacade implements IInsightFacade {
 			throw new InsightError("Duplicate ID!");
 		}
 
+		const filePath: string = path.join(DATA_DIR, id + ".json");
+		try {
+			await fs.access(filePath);
+			throw new InsightError("Duplicate ID!");
+		} catch (e: any) {
+			if (!(e && e.code === "ENOENT")) {
+				throw e;
+			}
+		}
+
 		let zip: JSZip;
 		try {
 			const buf = Buffer.from(content, "base64");
@@ -98,7 +108,6 @@ export default class InsightFacade implements IInsightFacade {
 		if (sections.length === 0) {
 			throw new InsightError("Invalid content: no valid sections.");
 		}
-
 		await writeDatasetToDisk(id, kind, sections);
 
 		const numRows = sections.length;
@@ -127,7 +136,7 @@ export default class InsightFacade implements IInsightFacade {
 			await fs.unlink(filePath);
 			existedSomewhere = true;
 		} catch (e: any) {
-			if (e && e.code !== "ENOENT") {
+			if (!(e && e.code === "ENOENT")) {
 				throw e;
 			}
 		}
@@ -200,7 +209,6 @@ export default class InsightFacade implements IInsightFacade {
 				seen.add(r.id);
 			}
 		}
-
 		return out;
 	}
 
