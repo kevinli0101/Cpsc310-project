@@ -1,0 +1,9 @@
+{
+	"title": "Query with invalid top-level key",
+	"input": {
+		"WERE": {},
+		"OPTIONS": {}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

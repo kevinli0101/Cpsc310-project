@@ -366,9 +366,6 @@ describe("InsightFacade", function () {
 			// Will *fail* if there is a problem reading ANY dataset.
 			const loadDatasetPromises: Promise<string[]>[] = [
 				facade.addDataset("sections", sections, InsightDatasetKind.Sections),
-				// facade.addDataset("aanb", aanbSections, InsightDatasetKind.Sections),
-				// facade.addDataset("cpsc", cpscSections, InsightDatasetKind.Sections),
-				// facade.addDataset("empty", emptySections, InsightDatasetKind.Sections),
 			];
 
 			try {
@@ -393,9 +390,12 @@ describe("InsightFacade", function () {
 		// structural
 		it("[invalid/invalid_query_not_object.json] Query is not an object", checkQuery);
 		it("[invalid/invalid_query_empty_object.json] Query is an empty object", checkQuery);
-		it("[invalid/invalid.json] Query missing WHERE", checkQuery);
-		it("[invalid/invalid_2.json] Query missing OPTIONS", checkQuery);
-		it("[invalid/invalid_3.json] Query with OPTIONS missing COLUMNS", checkQuery);
+		it("[invalid/invalid_missing_where.json] Query missing WHERE", checkQuery);
+		it("[invalid/invalid_missing_options.json] Query missing OPTIONS", checkQuery);
+		it("[invalid/invalid_missing_columns.json] Query with OPTIONS missing COLUMNS", checkQuery);
+		it("[invalid/invalid_toplevel_key.json] Query with invalid top-level key", checkQuery);
+		it("[invalid/invalid_options_key.json] Query with invalid options key", checkQuery);
+		it("[invalid/invalid_order_nin_col.json] Query with order key not in columns", checkQuery);
 
 		// EBNF input/output
 		it("[invalid/invalid_columns_empty.json] Query with no selected COLUMNS", checkQuery);
