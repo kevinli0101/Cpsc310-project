@@ -67,34 +67,35 @@ export class QueryHelpers {
 		for (const c of cols) {
 			if (c.includes("_")) return c.split("_", 1)[0];
 		}
-		// Otherwise, look for it inside WHERE
-		const k = this.findKey(q.WHERE);
-		if (k) return k.split("_", 1)[0];
-		throw new InsightError("Cannot infer dataset id");
+		// Otherwise, look for it inside WHERE FIXME
+		// const k = this.findKey(q.WHERE);
+		// if (k) return k.split("_", 1)[0];
+		// throw new InsightError("Cannot infer dataset id");
+		return "";
 	}
 
-	private findKey(node: any): string | null {
-		// Recursively search WHERE tree for first qualified key
-		if (!node || typeof node !== "object") return null;
-		const keys = Object.keys(node);
-		if (keys.length !== 1) return null;
-		const op = keys[0];
-		if (op === "AND" || op === "OR") {
-			for (const child of node[op] as any[]) {
-				const r = this.findKey(child);
-				if (r) return r;
-			}
-			return null;
-		}
-		if (op === "NOT") return this.findKey(node.NOT);
-		const cmpObj = node[op];
-		if (cmpObj && typeof cmpObj === "object") {
-			for (const k of Object.keys(cmpObj)) {
-				if (k.indexOf("_") !== -1) return k;
-			}
-		}
-		return null;
-	}
+	// private findKey(node: any): string | null {
+	// 	// Recursively search WHERE tree for first qualified key
+	// 	if (!node || typeof node !== "object") return null;
+	// 	const keys = Object.keys(node);
+	// 	if (keys.length !== 1) return null;
+	// 	const op = keys[0];
+	// 	if (op === "AND" || op === "OR") {
+	// 		for (const child of node[op] as any[]) {
+	// 			const r = this.findKey(child);
+	// 			if (r) return r;
+	// 		}
+	// 		return null;
+	// 	}
+	// 	if (op === "NOT") return this.findKey(node.NOT);
+	// 	const cmpObj = node[op];
+	// 	if (cmpObj && typeof cmpObj === "object") {
+	// 		for (const k of Object.keys(cmpObj)) {
+	// 			if (k.indexOf("_") !== -1) return k;
+	// 		}
+	// 	}
+	// 	return null;
+	// }
 
 	private evalWhere(node: any, row: any, datasetId: string): boolean {
 		// Empty WHERE = match all rows

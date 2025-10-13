@@ -1,0 +1,12 @@
+{
+	"title": "Query with invalid options key",
+	"input": {
+		"WHERE": {},
+		"OPTIONS": {
+			"COLUMNS": ["aanb_dept"],
+			"FUNKY": ["aanb_avg"]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}
