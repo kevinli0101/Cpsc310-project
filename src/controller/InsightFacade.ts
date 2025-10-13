@@ -32,9 +32,12 @@ export interface StoredDataset {
 	rows: StoredSection[];
 }
 
+// Write the dataset to data folder
 export async function writeDatasetToDisk(id: string, kind: InsightDatasetKind, sections: Section[]): Promise<void> {
+	// Create a path if the path not exist
 	await fs.mkdir(DATA_DIR, { recursive: true });
 
+	// Change the object into normal array.
 	const rows: StoredSection[] = [];
 	for (const s of sections) {
 		const row: StoredSection = {
@@ -52,6 +55,7 @@ export async function writeDatasetToDisk(id: string, kind: InsightDatasetKind, s
 		rows.push(row);
 	}
 
+	// Form of how to write into the file.
 	const payload: StoredDataset = {
 		kind: kind,
 		rows: rows,
@@ -59,7 +63,7 @@ export async function writeDatasetToDisk(id: string, kind: InsightDatasetKind, s
 
 	const fileName: string = id + ".json";
 	const filePath: string = path.join(DATA_DIR, fileName);
-
+	// stringify can change the object into Json and writeFile would write the content to the file.
 	await fs.writeFile(filePath, JSON.stringify(payload));
 }
 
@@ -79,11 +83,24 @@ export default class InsightFacade implements IInsightFacade {
 
 		// When adding caching, use a flag and helper to load cached datasets
 
-		// Check for duplicate id
+		// Check for duplicate id in the dataset
 		if (this._datasets.has(id)) {
 			throw new InsightError("Duplicate ID!");
 		}
 
+		// Check for duplicate in disk
+		const filePath: string = path.join(DATA_DIR, id + ".json");
+		try {
+			await fs.access(filePath); // If successfully access, then it is duplicate and throw the error.
+			throw new InsightError("Duplicate ID!");
+		} catch (e: any) {
+			// If it throws an error, it means it fail to access.
+			if (!(e && e.code === "ENOENT")) { // If it is not ENOENT error, which means it is not cause by file not exist. Then we throw the error.
+				throw e;
+			}
+		}
+
+		// File not found in cache, continue
 		let zip: JSZip;
 		try {
 			const buf = Buffer.from(content, "base64");
@@ -100,6 +117,7 @@ export default class InsightFacade implements IInsightFacade {
 			throw new InsightError("Invalid content: no valid sections.");
 		}
 
+		// Call writeDatasetToDisk to store it into data folder.
 		await writeDatasetToDisk(id, kind, sections);
 
 		const numRows = sections.length;
@@ -119,20 +137,23 @@ export default class InsightFacade implements IInsightFacade {
 		const filePath: string = path.join(DATA_DIR, id + ".json");
 		let existedSomewhere: boolean = false;
 
+		// First check the dataset for existence.
 		if (this._datasets.has(id)) {
 			this._datasets.delete(id);
-			existedSomewhere = true;
+			existedSomewhere = true;  // variable for showing successful remove
 		}
 
+		// Delete the file in disk.
 		try {
-			await fs.unlink(filePath);
-			existedSomewhere = true;
+			await fs.unlink(filePath);  // unlink is the function for deleting
+			existedSomewhere = true;  // Show successful remove (no matter dataset remove or not, either one is true the result is true)
 		} catch (e: any) {
-			if (e && e.code !== "ENOENT") {
+			if (!(e && e.code === "ENOENT")) {  // Avoiding other error than not exist file.
 				throw e;
 			}
 		}
 
+		// check if both place doesn't exist the file.
 		if (!existedSomewhere) {
 			throw new NotFoundError("Dataset not found");
 		}
@@ -147,14 +168,16 @@ export default class InsightFacade implements IInsightFacade {
 
 	public async listDatasets(): Promise<InsightDataset[]> {
 		const result: InsightDataset[] = [];
-		const seenIds = new Set<string>();
+		const seenIds = new Set<string>();  // recode all the id for avoiding duplicate.
 
+		// First get from the dataset
 		this._datasets.forEach((ds, id) => {
 			result.push({ id: id, kind: ds.kind, numRows: ds.numRows });
 			seenIds.add(id);
 		});
 
-		const fromDisk = await this.collectDatasetsFromDisk(seenIds);
+		// Then we get from the disk.
+		const fromDisk = await this.collectDatasetsFromDisk(seenIds);  // Get all the none duplicate id
 		for (const ds of fromDisk) {
 			result.push(ds);
 		}
@@ -162,25 +185,28 @@ export default class InsightFacade implements IInsightFacade {
 		return result;
 	}
 
+	// Get the dataset from Disk with no duplicate id.
 	private async collectDatasetsFromDisk(seen: Set<string>): Promise<InsightDataset[]> {
 		const out: InsightDataset[] = [];
 
-		await fs.mkdir(DATA_DIR, { recursive: true });
+		await fs.mkdir(DATA_DIR, { recursive: true });  // ensure the path exist
 
-		const entries = await fs.readdir(DATA_DIR, { withFileTypes: true });
+		const entries = await fs.readdir(DATA_DIR, { withFileTypes: true });  // Read the Dirent which contains the name and isFile in it.
 
 		const candidates: Array<{ id: string; filePath: string }> = [];
+
+		// check the files in Disk
 		for (const ent of entries) {
-			if (!ent.isFile()) {
+			if (!ent.isFile()) {  // Check if it is a file.
 				continue;
 			}
-			if (!ent.name.endsWith(".json")) {
+			if (!ent.name.endsWith(".json")) {  // Check if it is a json file (when we add it into the Disk we enforce it to be json)
 				continue;
 			}
 
 			const id = path.parse(ent.name).name;
 
-			if (seen.has(id)) {
+			if (seen.has(id)) {  // Check if the id is duplicate for listing.
 				continue;
 			}
 
@@ -189,6 +215,7 @@ export default class InsightFacade implements IInsightFacade {
 		}
 
 		const tasks: Array<Promise<InsightDataset | null>> = [];
+		// read the all the file
 		for (const c of candidates) {
 			tasks.push(this.readDatasetFile(c.filePath, c.id));
 		}
@@ -200,24 +227,24 @@ export default class InsightFacade implements IInsightFacade {
 				seen.add(r.id);
 			}
 		}
-
 		return out;
 	}
 
+	// read the file
 	private async readDatasetFile(filePath: string, id: string): Promise<InsightDataset | null> {
 		try {
 			const text = await fs.readFile(filePath, "utf8");
 			const parsed = JSON.parse(text) as StoredDataset;
 
 			if (!Array.isArray(parsed?.rows)) {
-				return null;
+				return null;  // It should be array since when we push it we use array.
 			}
 
 			const kind: InsightDatasetKind = parsed.kind !== undefined ? parsed.kind : InsightDatasetKind.Sections;
-
 			const numRows = parsed.rows.length;
 			return { id, kind, numRows };
 		} catch {
+			// If is fail we ignore the file.
 			return null;
 		}
 	}
