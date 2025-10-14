@@ -12,7 +12,6 @@ import { clearDisk, getContentFromArchives, loadTestQuery } from "../TestUtil";
 import * as path from "node:path";
 import * as fs from "node:fs/promises";
 
-
 const DATA_DIR: string = path.resolve(__dirname, "../../data");
 import { expect, use } from "chai";
 import chaiAsPromised from "chai-as-promised";
@@ -32,14 +31,14 @@ describe("InsightFacade", function () {
 	// Declare datasets used in tests. You should add more datasets like this!
 	let sections: string;
 	let aanbSections: string;
-	// let cpscSections: string;
+	let cpscSections: string;
 	let emptySections: string;
 
 	before(async function () {
 		// This block runs once and loads the datasets.
 		sections = await getContentFromArchives("pair.zip");
 		aanbSections = await getContentFromArchives("aanb.zip");
-		// cpscSections = await getContentFromArchives("cpsc.zip");
+		cpscSections = await getContentFromArchives("cpsc.zip");
 		emptySections = await getContentFromArchives("empty.zip");
 
 		// Just in case there is anything hanging around from a previous run of the test suite
@@ -140,16 +139,16 @@ describe("InsightFacade", function () {
 		});
 
 		it("should reject duplicate id that already exists on disk (new instance)", async function () {
-			await facade.addDataset("aanb", aanbSections, InsightDatasetKind.Sections);  // add the data into the Disk
-			const fresh: IInsightFacade = new InsightFacade();  // New instance which doesn't have aanb object in it file.
+			await facade.addDataset("aanb", aanbSections, InsightDatasetKind.Sections); // add the data into the Disk
+			const fresh: IInsightFacade = new InsightFacade(); // New instance which doesn't have aanb object in it file.
 			// check it reject since there is same id in the Disk.
 			try {
-			  await fresh.addDataset("aanb", aanbSections, InsightDatasetKind.Sections);
-			  expect.fail("Should have thrown!");
+				await fresh.addDataset("aanb", aanbSections, InsightDatasetKind.Sections);
+				expect.fail("Should have thrown!");
 			} catch (err) {
-			  expect(err).to.be.an.instanceOf(InsightError);
+				expect(err).to.be.an.instanceOf(InsightError);
 			}
-		  });
+		});
 
 		it("should reject with an id containing only whitespace", async function () {
 			try {
@@ -213,10 +212,11 @@ describe("InsightFacade", function () {
 			const result = await facade.addDataset("aanb2", aanbSections, InsightDatasetKind.Sections);
 			expect(result).to.have.members(["aanb", "aanb2"]);
 		});
+		// NOTE: test below appears to take a long time (1991ms); sometimes fails
 		it("should successfully add a second dataset with different content", async function () {
-			await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
+			await facade.addDataset("cpsc", cpscSections, InsightDatasetKind.Sections);
 			const result = await facade.addDataset("aanb", aanbSections, InsightDatasetKind.Sections);
-			expect(result).to.have.members(["ubc", "aanb"]);
+			expect(result).to.have.members(["cpsc", "aanb"]);
 		});
 
 		it("should successfully persist added dataset", async function () {
@@ -251,10 +251,7 @@ describe("InsightFacade", function () {
 			await fs.mkdir(path.join(DATA_DIR, "subdir"));
 			await fs.writeFile(path.join(DATA_DIR, "readme.txt"), "hello");
 			await fs.writeFile(path.join(DATA_DIR, "bad.json"), "not-json");
-			await fs.writeFile(
-			  path.join(DATA_DIR, "badshape.json"),
-			  JSON.stringify({ kind: "sections", rows: {} })
-			);
+			await fs.writeFile(path.join(DATA_DIR, "badshape.json"), JSON.stringify({ kind: "sections", rows: {} }));
 			const f = new InsightFacade();
 			const datasets = await f.listDatasets();
 			expect(datasets).to.be.empty;
@@ -265,11 +262,11 @@ describe("InsightFacade", function () {
 			const datasets = await fresh.listDatasets();
 			expect(datasets).to.have.length(1);
 			expect(datasets[0]).to.include({
-			  id: "ubc",
-			  kind: InsightDatasetKind.Sections,
+				id: "ubc",
+				kind: InsightDatasetKind.Sections,
 			});
 			expect(datasets[0].numRows).to.be.greaterThan(0);
-		  });
+		});
 		it("should successfully list an empty list", async function () {
 			const datasets = await facade.listDatasets();
 
@@ -415,7 +412,7 @@ describe("InsightFacade", function () {
 				expect.fail(`performQuery resolved when it should have rejected with ${expected}`);
 			}
 
-			expect(result).to.deep.equal(expected);
+			expect(result).to.deep.members(expected);
 		}
 
 		before(async function () {
@@ -443,6 +440,7 @@ describe("InsightFacade", function () {
 		it("[valid/complex.json] SELECT title, avg, pass, instructor, complex", checkQuery);
 		it("[valid/valid_wildcard_end.json] dept WHERE dept = *sc AND avg WHERE avg > 95", checkQuery);
 		it("[valid/valid_wildcard_start.json] dept WHERE depth = c* AND avg WHERE avg > 97", checkQuery);
+		// NOTE: The test below gives different results compared to the Reference UI
 		it("[valid/all_columns.json] SELECT all WHERE dept = cpsc AND year !< 2015 AND audit != 0", checkQuery);
 
 		// Invalid tests

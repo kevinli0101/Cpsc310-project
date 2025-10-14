@@ -95,7 +95,8 @@ export default class InsightFacade implements IInsightFacade {
 			throw new InsightError("Duplicate ID!");
 		} catch (e: any) {
 			// If it throws an error, it means it fail to access.
-			if (!(e && e.code === "ENOENT")) { // If it is not ENOENT error, which means it is not cause by file not exist. Then we throw the error.
+			if (!(e && e.code === "ENOENT")) {
+				// If it is not ENOENT error, which means it is not cause by file not exist. Then we throw the error.
 				throw e;
 			}
 		}
@@ -140,15 +141,16 @@ export default class InsightFacade implements IInsightFacade {
 		// First check the dataset for existence.
 		if (this._datasets.has(id)) {
 			this._datasets.delete(id);
-			existedSomewhere = true;  // variable for showing successful remove
+			existedSomewhere = true; // variable for showing successful remove
 		}
 
 		// Delete the file in disk.
 		try {
-			await fs.unlink(filePath);  // unlink is the function for deleting
-			existedSomewhere = true;  // Show successful remove (no matter dataset remove or not, either one is true the result is true)
+			await fs.unlink(filePath); // unlink is the function for deleting
+			existedSomewhere = true; // Show successful remove (no matter dataset remove or not, either one is true the result is true)
 		} catch (e: any) {
-			if (!(e && e.code === "ENOENT")) {  // Avoiding other error than not exist file.
+			if (!(e && e.code === "ENOENT")) {
+				// Avoiding other error than not exist file.
 				throw e;
 			}
 		}
@@ -168,7 +170,7 @@ export default class InsightFacade implements IInsightFacade {
 
 	public async listDatasets(): Promise<InsightDataset[]> {
 		const result: InsightDataset[] = [];
-		const seenIds = new Set<string>();  // recode all the id for avoiding duplicate.
+		const seenIds = new Set<string>(); // recode all the id for avoiding duplicate.
 
 		// First get from the dataset
 		this._datasets.forEach((ds, id) => {
@@ -177,7 +179,7 @@ export default class InsightFacade implements IInsightFacade {
 		});
 
 		// Then we get from the disk.
-		const fromDisk = await this.collectDatasetsFromDisk(seenIds);  // Get all the none duplicate id
+		const fromDisk = await this.collectDatasetsFromDisk(seenIds); // Get all the none duplicate id
 		for (const ds of fromDisk) {
 			result.push(ds);
 		}
@@ -189,24 +191,27 @@ export default class InsightFacade implements IInsightFacade {
 	private async collectDatasetsFromDisk(seen: Set<string>): Promise<InsightDataset[]> {
 		const out: InsightDataset[] = [];
 
-		await fs.mkdir(DATA_DIR, { recursive: true });  // ensure the path exist
+		await fs.mkdir(DATA_DIR, { recursive: true }); // ensure the path exist
 
-		const entries = await fs.readdir(DATA_DIR, { withFileTypes: true });  // Read the Dirent which contains the name and isFile in it.
+		const entries = await fs.readdir(DATA_DIR, { withFileTypes: true }); // Read the Dirent which contains the name and isFile in it.
 
 		const candidates: Array<{ id: string; filePath: string }> = [];
 
 		// check the files in Disk
 		for (const ent of entries) {
-			if (!ent.isFile()) {  // Check if it is a file.
+			if (!ent.isFile()) {
+				// Check if it is a file.
 				continue;
 			}
-			if (!ent.name.endsWith(".json")) {  // Check if it is a json file (when we add it into the Disk we enforce it to be json)
+			if (!ent.name.endsWith(".json")) {
+				// Check if it is a json file (when we add it into the Disk we enforce it to be json)
 				continue;
 			}
 
 			const id = path.parse(ent.name).name;
 
-			if (seen.has(id)) {  // Check if the id is duplicate for listing.
+			if (seen.has(id)) {
+				// Check if the id is duplicate for listing.
 				continue;
 			}
 
@@ -237,7 +242,7 @@ export default class InsightFacade implements IInsightFacade {
 			const parsed = JSON.parse(text) as StoredDataset;
 
 			if (!Array.isArray(parsed?.rows)) {
-				return null;  // It should be array since when we push it we use array.
+				return null; // It should be array since when we push it we use array.
 			}
 
 			const kind: InsightDatasetKind = parsed.kind !== undefined ? parsed.kind : InsightDatasetKind.Sections;
