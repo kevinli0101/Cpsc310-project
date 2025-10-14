@@ -1,16 +1,48 @@
-import { InsightError, InsightResult } from "./IInsightFacade";
+import { InsightError, InsightResult, ResultTooLargeError } from "./IInsightFacade";
 
 export class QueryHelpers {
 	private datasets: Map<string, any>;
+	private MAX_ROW_SIZE: number = 5000;
 
 	constructor(datasets: Map<string, any>) {
 		this.datasets = datasets;
 	}
 
 	public run(query: any): InsightResult[] {
+		this.verifyQuery(query);
+
+		// Figure out which dataset this query is for
+		const datasetId = this.extractDatasetId(query);
+		const ds = this.datasets.get(datasetId);
+		if (!ds) throw new InsightError("Dataset not loaded: " + datasetId);
+
+		// Use dataset’s section array as our working data
+		let rows: any[] = [];
+		if (ds?.sections) {
+			rows = ds.sections;
+		}
+
+		// Apply WHERE filter
+		const filtered = rows.filter((row) => this.evalWhere(query.WHERE, row, datasetId));
+		if (filtered.length > this.MAX_ROW_SIZE) throw new ResultTooLargeError("Query has too many results (>5000");
+
+		// Keep only the requested columns
+		const cols: string[] = query.OPTIONS.COLUMNS;
+		const result: InsightResult[] = filtered.map((row) => this.getRows(row, cols, datasetId));
+
+		// Apply ORDER if specified
+		const order = query.OPTIONS.ORDER;
+		if (order !== undefined) this.applyOrderInPlace(result, order);
+
+		return result;
+	}
+
+	private verifyQuery(query: any): void {
+		// Helper to verify query structure
 		// Validate that query is an object with WHERE and OPTIONS
 		if (typeof query !== "object" || query === null) throw new InsightError("Query must be an object");
-		if (!query.WHERE || !query.OPTIONS) throw new InsightError("Missing WHERE or OPTIONS");
+		if (!query.WHERE) throw new InsightError("Query is missing WHERE");
+		if (!query.OPTIONS) throw new InsightError("Query is missing OPTIONS");
 		if (!query.OPTIONS.COLUMNS || !Array.isArray(query.OPTIONS.COLUMNS) || query.OPTIONS.COLUMNS.length === 0) {
 			throw new InsightError("COLUMNS must be a non-empty array");
 		}
@@ -33,29 +65,12 @@ export class QueryHelpers {
 			}
 		}
 
-		// Figure out which dataset this query is for
-		const datasetId = this.extractDatasetId(query);
-		const ds = this.datasets.get(datasetId);
-		if (!ds) throw new InsightError("Dataset not loaded: " + datasetId);
-
-		// Use dataset’s section array as our working data
-		let rows: any[] = [];
-		if (ds?.sections) {
-			rows = ds.sections;
+		// ORDER key must be in COLUMNS
+		if (query.OPTIONS.ORDER) {
+			if (!query.OPTIONS.COLUMNS.includes(query.OPTIONS.ORDER)) {
+				throw new InsightError("ORDER key not specified in COLUMNS");
+			}
 		}
-
-		// Apply WHERE filter
-		const filtered = rows.filter((row) => this.evalWhere(query.WHERE, row, datasetId));
-
-		// Keep only the requested columns
-		const cols: string[] = query.OPTIONS.COLUMNS;
-		const result: InsightResult[] = filtered.map((row) => this.getRows(row, cols, datasetId));
-
-		// Apply ORDER if specified
-		const order = query.OPTIONS.ORDER;
-		if (order !== undefined) this.applyOrderInPlace(result, order);
-
-		return result;
 	}
 
 	private extractDatasetId(q: any): string {
@@ -67,35 +82,8 @@ export class QueryHelpers {
 		for (const c of cols) {
 			if (c.includes("_")) return c.split("_", 1)[0];
 		}
-		// Otherwise, look for it inside WHERE FIXME
-		// const k = this.findKey(q.WHERE);
-		// if (k) return k.split("_", 1)[0];
-		// throw new InsightError("Cannot infer dataset id");
-		return "";
+		throw new InsightError("Cannot infer dataset id");
 	}
-
-	// private findKey(node: any): string | null {
-	// 	// Recursively search WHERE tree for first qualified key
-	// 	if (!node || typeof node !== "object") return null;
-	// 	const keys = Object.keys(node);
-	// 	if (keys.length !== 1) return null;
-	// 	const op = keys[0];
-	// 	if (op === "AND" || op === "OR") {
-	// 		for (const child of node[op] as any[]) {
-	// 			const r = this.findKey(child);
-	// 			if (r) return r;
-	// 		}
-	// 		return null;
-	// 	}
-	// 	if (op === "NOT") return this.findKey(node.NOT);
-	// 	const cmpObj = node[op];
-	// 	if (cmpObj && typeof cmpObj === "object") {
-	// 		for (const k of Object.keys(cmpObj)) {
-	// 			if (k.indexOf("_") !== -1) return k;
-	// 		}
-	// 	}
-	// 	return null;
-	// }
 
 	private evalWhere(node: any, row: any, datasetId: string): boolean {
 		// Empty WHERE = match all rows
@@ -114,7 +102,8 @@ export class QueryHelpers {
 			const field = Object.keys(cmp)[0];
 			const value = cmp[field];
 			const v = this.getField(row, field, datasetId);
-			if (typeof v !== "number" || typeof value !== "number") return false;
+			if (typeof v !== "number") return false;
+			if (typeof value !== "number") throw new InsightError("LT, GT, EQ require a number");
 			if (op === "LT") return v < value;
 			if (op === "GT") return v > value;
 			return v === value;
@@ -125,7 +114,8 @@ export class QueryHelpers {
 			const field = Object.keys(cmp)[0];
 			const pattern = cmp[field];
 			const v = this.getField(row, field, datasetId);
-			if (typeof v !== "string" || typeof pattern !== "string") return false;
+			if (typeof v !== "string") return false;
+			if (typeof pattern !== "string") throw new InsightError("IS requires string");
 			return this.matchesIS(v, pattern);
 		}
 
@@ -168,6 +158,14 @@ export class QueryHelpers {
 	private matchesIS(value: string, pattern: string): boolean {
 		// Supports wildcards * at start and/or end of pattern
 		if (pattern === "*") return true;
+
+		if (pattern.includes("*")) {
+			if (!/^\*?[^*]+\*?$/.test(pattern)) {
+				// AI generated
+				throw new InsightError("Invalid wildcard use in query");
+			}
+		}
+
 		const starts = pattern[0] === "*";
 		const ends = pattern[pattern.length - 1] === "*";
 		let startIndex = 0;
@@ -203,23 +201,11 @@ export class QueryHelpers {
 		const arr = results.map((r, i) => ({ r, i }));
 		const cmpAny = (a: any, b: any): number => (a === b ? 0 : a < b ? -1 : 1);
 
-		if (typeof order === "string") {
-			const k = order;
-			arr.sort((a, b) => {
-				const c = cmpAny(a.r[k], b.r[k]);
-				return c !== 0 ? c : a.i - b.i; // stable sort
-			});
-		} else if (order && typeof order === "object" && Array.isArray(order.keys)) {
-			const dir = order.dir === "DOWN" ? -1 : 1;
-			const keys: string[] = order.keys;
-			arr.sort((a, b) => {
-				for (const k of keys) {
-					const c = cmpAny(a.r[k], b.r[k]);
-					if (c !== 0) return dir * c;
-				}
-				return a.i - b.i;
-			});
-		}
+		const k = order;
+		arr.sort((a, b) => {
+			const c = cmpAny(a.r[k], b.r[k]);
+			return c !== 0 ? c : a.i - b.i; // stable sort
+		});
 
 		for (let i = 0; i < results.length; i++) results[i] = arr[i].r;
 		// Written by AI: END
