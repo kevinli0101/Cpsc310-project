@@ -267,6 +267,19 @@ describe("InsightFacade", function () {
 			});
 			expect(datasets[0].numRows).to.be.greaterThan(0);
 		});
+		it("should maintain same list after multiple calls", async function () {
+			await facade.addDataset("aanb", aanbSections, InsightDatasetKind.Sections);
+			await facade.listDatasets();
+			const fresh = new InsightFacade();
+			await fresh.listDatasets();
+			const datasets = await fresh.listDatasets();
+			expect(datasets).to.have.length(1);
+			expect(datasets[0]).to.include({
+				id: "aanb",
+				kind: InsightDatasetKind.Sections,
+			});
+			expect(datasets[0].numRows).to.be.greaterThan(0);
+		});
 		it("should successfully list an empty list", async function () {
 			const datasets = await facade.listDatasets();
 
@@ -440,6 +453,7 @@ describe("InsightFacade", function () {
 		it("[valid/complex.json] SELECT title, avg, pass, instructor, complex", checkQuery);
 		it("[valid/valid_wildcard_end.json] dept WHERE dept = *sc AND avg WHERE avg > 95", checkQuery);
 		it("[valid/valid_wildcard_start.json] dept WHERE depth = c* AND avg WHERE avg > 97", checkQuery);
+		it("[valid/valid_full_or.json] Query testing 3 obj in OR and NOT OR", checkQuery);
 		// NOTE: The test below gives different results compared to the Reference UI
 		it("[valid/all_columns.json] SELECT all WHERE dept = cpsc AND year !< 2015 AND audit != 0", checkQuery);
 
@@ -453,6 +467,9 @@ describe("InsightFacade", function () {
 		it("[invalid/invalid_toplevel_key.json] Query with invalid top-level key", checkQuery);
 		it("[invalid/invalid_options_key.json] Query with invalid options key", checkQuery);
 		it("[invalid/invalid_order_nin_col.json] Query with order key not in columns", checkQuery);
+		it("[invalid/invalid_GT_key.json] Query with invalid key type in GT", checkQuery);
+		it("[invalid/invalid_empty_or.json] Query with empty OR", checkQuery);
+		it("[invalid/invalid_empty_and.json] Query with empty AND", checkQuery);
 
 		// EBNF input/output
 		it("[invalid/invalid_columns_empty.json] Query with no selected COLUMNS", checkQuery);

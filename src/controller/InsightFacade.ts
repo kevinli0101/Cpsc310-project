@@ -76,49 +76,34 @@ export default class InsightFacade implements IInsightFacade {
 	private _datasets: Map<string, InsightDataset> = new Map<string, InsightDataset>();
 
 	public async addDataset(id: string, content: string, kind: InsightDatasetKind): Promise<string[]> {
-		// Check for valid id, no underscores or whitespace only
-		if (id.match("^(?!\\s*$)[^_]+$") === null) {
-			throw new InsightError("Invalid ID!");
-		}
+		this.validateId(id);
 
-		// When adding caching, use a flag and helper to load cached datasets
-
-		// Check for duplicate id in the dataset
-		if (this._datasets.has(id)) {
-			throw new InsightError("Duplicate ID!");
-		}
-
-		// Check for duplicate in disk
+		// Check for id in disk/cache
 		const filePath: string = path.join(DATA_DIR, id + ".json");
 		try {
 			await fs.access(filePath); // If successfully access, then it is duplicate and throw the error.
 			throw new InsightError("Duplicate ID!");
 		} catch (e: any) {
-			// If it throws an error, it means it fail to access.
 			if (!(e && e.code === "ENOENT")) {
-				// If it is not ENOENT error, which means it is not cause by file not exist. Then we throw the error.
+				// If error in access is not for a Non-existent file, throw that error
 				throw e;
 			}
 		}
 
-		// File not found in cache, continue
 		let zip: JSZip;
 		try {
 			const buf = Buffer.from(content, "base64");
-			// FIXME: ensure that parsed content directs to a valid zip file
 			zip = await JSZip.loadAsync(buf);
 		} catch {
 			throw new InsightError("Invalid content");
 		}
 
-		// const sections = await extractSectionsFromZip(zip, id);
 		const sections: Section[] = await this.parseSectionsFromZip(zip);
-
 		if (sections.length === 0) {
 			throw new InsightError("Invalid content: no valid sections.");
 		}
 
-		// Call writeDatasetToDisk to store it into data folder.
+		// Call writeDatasetToDisk to store it into cache
 		await writeDatasetToDisk(id, kind, sections);
 
 		const numRows = sections.length;
@@ -128,6 +113,18 @@ export default class InsightFacade implements IInsightFacade {
 		this._datasets.set(id, ds);
 
 		return Array.from(this._datasets.keys());
+	}
+
+	private validateId(id: string): void {
+		// Check for valid id, no underscores or whitespace only
+		if (id.match("^(?!\\s*$)[^_]+$") === null) {
+			throw new InsightError("Invalid ID!");
+		}
+
+		// Check for duplicate id in the dataset
+		if (this._datasets.has(id)) {
+			throw new InsightError("Duplicate ID!");
+		}
 	}
 
 	public async removeDataset(id: string): Promise<string> {
@@ -170,15 +167,15 @@ export default class InsightFacade implements IInsightFacade {
 
 	public async listDatasets(): Promise<InsightDataset[]> {
 		const result: InsightDataset[] = [];
-		const seenIds = new Set<string>(); // recode all the id for avoiding duplicate.
+		const seenIds = new Set<string>();
 
-		// First get from the dataset
-		this._datasets.forEach((ds, id) => {
+		// Retrieve from local
+		this._datasets.forEach((ds: InsightDataset, id: string) => {
 			result.push({ id: id, kind: ds.kind, numRows: ds.numRows });
 			seenIds.add(id);
 		});
 
-		// Then we get from the disk.
+		// Retrieve from disk
 		const fromDisk = await this.collectDatasetsFromDisk(seenIds); // Get all the none duplicate id
 		for (const ds of fromDisk) {
 			result.push(ds);

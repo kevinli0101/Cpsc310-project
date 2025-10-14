@@ -71,7 +71,33 @@ export class QueryHelpers {
 				throw new InsightError("ORDER key not specified in COLUMNS");
 			}
 		}
+
+		// Verify that only one datasetId is referenced TODO
+		// Reuse the findKey code below
 	}
+
+	// private findKey(node: any): string | null {
+	// 	// Recursively search WHERE tree for first qualified key
+	// 	if (!node || typeof node !== "object") return null;
+	// 	const keys = Object.keys(node);
+	// 	if (keys.length !== 1) return null;
+	// 	const op = keys[0];
+	// 	if (op === "AND" || op === "OR") {
+	// 		for (const child of node[op] as any[]) {
+	// 			const r = this.findKey(child);
+	// 			if (r) return r;
+	// 		}
+	// 		return null;
+	// 	}
+	// 	if (op === "NOT") return this.findKey(node.NOT);
+	// 	const cmpObj = node[op];
+	// 	if (cmpObj && typeof cmpObj === "object") {
+	// 		for (const k of Object.keys(cmpObj)) {
+	// 			if (k.indexOf("_") !== -1) return k;
+	// 		}
+	// 	}
+	// 	return null;
+	// }
 
 	private extractDatasetId(q: any): string {
 		// Try to detect dataset id from COLUMNS first
@@ -91,18 +117,23 @@ export class QueryHelpers {
 		const ops = Object.keys(node);
 		if (ops.length !== 1) return false;
 		const op = ops[0];
-
 		// Handle logical operators recursively
-		if (op === "AND") return (node.AND as any[]).every((c) => this.evalWhere(c, row, datasetId));
-		if (op === "OR") return (node.OR as any[]).some((c) => this.evalWhere(c, row, datasetId));
+		if (op === "AND") {
+			if (node.AND.length === 0) throw new InsightError("AND key cannot be empty");
+			return (node.AND as any[]).every((c) => this.evalWhere(c, row, datasetId));
+		}
+		if (op === "OR") {
+			if (node.OR.length === 0) throw new InsightError("OR key cannot be empty");
+			return (node.OR as any[]).some((c) => this.evalWhere(c, row, datasetId));
+		}
 		if (op === "NOT") return !this.evalWhere(node.NOT, row, datasetId);
 
 		if (op === "LT" || op === "GT" || op === "EQ") {
 			const cmp = node[op];
 			const field = Object.keys(cmp)[0];
 			const value = cmp[field];
-			const v = this.getField(row, field, datasetId);
-			if (typeof v !== "number") return false;
+			const v = this.getField(row, field, datasetId); // TODO: better naming and error messages
+			if (typeof v !== "number") throw new InsightError("LT, GT, EQ require a number");
 			if (typeof value !== "number") throw new InsightError("LT, GT, EQ require a number");
 			if (op === "LT") return v < value;
 			if (op === "GT") return v > value;
@@ -110,16 +141,20 @@ export class QueryHelpers {
 		}
 
 		if (op === "IS") {
-			const cmp = node.IS;
-			const field = Object.keys(cmp)[0];
-			const pattern = cmp[field];
-			const v = this.getField(row, field, datasetId);
-			if (typeof v !== "string") return false;
-			if (typeof pattern !== "string") throw new InsightError("IS requires string");
-			return this.matchesIS(v, pattern);
+			return this.evalIs(node, row, datasetId);
 		}
 
 		return false;
+	}
+
+	private evalIs(node: any, row: any, datasetId: string): boolean {
+		const cmp = node.IS;
+		const field = Object.keys(cmp)[0];
+		const pattern = cmp[field];
+		const v = this.getField(row, field, datasetId);
+		if (typeof v !== "string") return false;
+		if (typeof pattern !== "string") throw new InsightError("IS requires string");
+		return this.matchesIS(v, pattern);
 	}
 
 	private getField(row: any, qualifiedKey: string, datasetId: string): any {

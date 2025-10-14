@@ -1,0 +1,170 @@
+{
+	"title": "Query testing 3 obj in OR and NOT OR",
+	"input": {
+		"WHERE": {
+			"OR": [
+				{
+					"GT": {
+						"sections_avg": 98
+					}
+				},
+				{
+					"AND": [
+						{
+							"IS": {
+								"sections_dept": "frst"
+							}
+						},
+						{
+							"GT": {
+								"sections_avg": 95
+							}
+						}
+					]
+				},
+				{
+					"NOT": {
+						"OR": [
+							{
+								"IS": {
+									"sections_dept": "psyc"
+								}
+							},
+							{
+								"LT": {
+									"sections_avg": 97.8
+								}
+							}
+						]
+					}
+				}
+			]
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections_dept",
+				"sections_avg"
+			],
+			"ORDER": "sections_avg"
+		}
+	},
+	"errorExpected": false,
+	"expected": [
+		{
+			"sections_dept": "frst",
+			"sections_avg": 96.36
+		},
+		{
+			"sections_dept": "frst",
+			"sections_avg": 96.36
+		},
+		{
+			"sections_dept": "crwr",
+			"sections_avg": 98
+		},
+		{
+			"sections_dept": "crwr",
+			"sections_avg": 98
+		},
+		{
+			"sections_dept": "epse",
+			"sections_avg": 98.08
+		},
+		{
+			"sections_dept": "nurs",
+			"sections_avg": 98.21
+		},
+		{
+			"sections_dept": "nurs",
+			"sections_avg": 98.21
+		},
+		{
+			"sections_dept": "epse",
+			"sections_avg": 98.36
+		},
+		{
+			"sections_dept": "epse",
+			"sections_avg": 98.45
+		},
+		{
+			"sections_dept": "epse",
+			"sections_avg": 98.45
+		},
+		{
+			"sections_dept": "nurs",
+			"sections_avg": 98.5
+		},
+		{
+			"sections_dept": "nurs",
+			"sections_avg": 98.5
+		},
+		{
+			"sections_dept": "nurs",
+			"sections_avg": 98.58
+		},
+		{
+			"sections_dept": "nurs",
+			"sections_avg": 98.58
+		},
+		{
+			"sections_dept": "epse",
+			"sections_avg": 98.58
+		},
+		{
+			"sections_dept": "epse",
+			"sections_avg": 98.58
+		},
+		{
+			"sections_dept": "epse",
+			"sections_avg": 98.7
+		},
+		{
+			"sections_dept": "nurs",
+			"sections_avg": 98.71
+		},
+		{
+			"sections_dept": "nurs",
+			"sections_avg": 98.71
+		},
+		{
+			"sections_dept": "eece",
+			"sections_avg": 98.75
+		},
+		{
+			"sections_dept": "eece",
+			"sections_avg": 98.75
+		},
+		{
+			"sections_dept": "epse",
+			"sections_avg": 98.76
+		},
+		{
+			"sections_dept": "epse",
+			"sections_avg": 98.76
+		},
+		{
+			"sections_dept": "epse",
+			"sections_avg": 98.8
+		},
+		{
+			"sections_dept": "spph",
+			"sections_avg": 98.98
+		},
+		{
+			"sections_dept": "spph",
+			"sections_avg": 98.98
+		},
+		{
+			"sections_dept": "cnps",
+			"sections_avg": 99.19
+		},
+		{
+			"sections_dept": "math",
+			"sections_avg": 99.78
+		},
+		{
+			"sections_dept": "math",
+			"sections_avg": 99.78
+		}
+	]
+}
