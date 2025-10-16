@@ -456,6 +456,7 @@ describe("InsightFacade", function () {
 		it("[valid/valid_full_or.json] Query testing 3 obj in OR and NOT OR", checkQuery);
 		// NOTE: The test below gives different results compared to the Reference UI
 		it("[valid/all_columns.json] SELECT all WHERE dept = cpsc AND year !< 2015 AND audit != 0", checkQuery);
+		it("[valid/empty_result_gt.json] SELECT all WHERE avg > 200", checkQuery);
 
 		// Invalid tests
 		// structural
