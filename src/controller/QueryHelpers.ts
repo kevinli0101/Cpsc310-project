@@ -3,6 +3,7 @@ import { InsightError, InsightResult, ResultTooLargeError } from "./IInsightFaca
 export class QueryHelpers {
 	private datasets: Map<string, any>;
 	private MAX_ROW_SIZE: number = 5000;
+	private firstDataset: string = "";
 
 	constructor(datasets: Map<string, any>) {
 		this.datasets = datasets;
@@ -13,6 +14,7 @@ export class QueryHelpers {
 
 		// Figure out which dataset this query is for
 		const datasetId = this.extractDatasetId(query);
+		this.firstDataset = datasetId;
 		const ds = this.datasets.get(datasetId);
 		if (!ds) throw new InsightError("Dataset not loaded: " + datasetId);
 
@@ -71,33 +73,7 @@ export class QueryHelpers {
 				throw new InsightError("ORDER key not specified in COLUMNS");
 			}
 		}
-
-		// Verify that only one datasetId is referenced TODO
-		// Reuse the findKey code below
 	}
-
-	// private findKey(node: any): string | null {
-	// 	// Recursively search WHERE tree for first qualified key
-	// 	if (!node || typeof node !== "object") return null;
-	// 	const keys = Object.keys(node);
-	// 	if (keys.length !== 1) return null;
-	// 	const op = keys[0];
-	// 	if (op === "AND" || op === "OR") {
-	// 		for (const child of node[op] as any[]) {
-	// 			const r = this.findKey(child);
-	// 			if (r) return r;
-	// 		}
-	// 		return null;
-	// 	}
-	// 	if (op === "NOT") return this.findKey(node.NOT);
-	// 	const cmpObj = node[op];
-	// 	if (cmpObj && typeof cmpObj === "object") {
-	// 		for (const k of Object.keys(cmpObj)) {
-	// 			if (k.indexOf("_") !== -1) return k;
-	// 		}
-	// 	}
-	// 	return null;
-	// }
 
 	private extractDatasetId(q: any): string {
 		// Try to detect dataset id from COLUMNS first
@@ -112,6 +88,8 @@ export class QueryHelpers {
 	}
 
 	private evalWhere(node: any, row: any, datasetId: string): boolean {
+		if (datasetId !== this.firstDataset) throw new InsightError("Query references multiple datasets!");
+
 		// Empty WHERE = match all rows
 		if (!node || (typeof node === "object" && Object.keys(node).length === 0)) return true;
 		const ops = Object.keys(node);
@@ -132,7 +110,7 @@ export class QueryHelpers {
 			const cmp = node[op];
 			const field = Object.keys(cmp)[0];
 			const value = cmp[field];
-			const v = this.getField(row, field, datasetId); // TODO: better naming and error messages
+			const v = this.getField(row, field, datasetId);
 			if (typeof v !== "number") throw new InsightError("LT, GT, EQ require a number");
 			if (typeof value !== "number") throw new InsightError("LT, GT, EQ require a number");
 			if (op === "LT") return v < value;

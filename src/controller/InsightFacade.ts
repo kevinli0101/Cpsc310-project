@@ -178,6 +178,7 @@ export default class InsightFacade implements IInsightFacade {
 		// Retrieve from disk
 		const fromDisk = await this.collectDatasetsFromDisk(seenIds); // Get all the none duplicate id
 		for (const ds of fromDisk) {
+			this._datasets.set(ds.id, ds);
 			result.push(ds);
 		}
 
