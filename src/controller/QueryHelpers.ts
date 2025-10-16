@@ -96,26 +96,23 @@ export class QueryHelpers {
 		if (ops.length !== 1) return false;
 		const op = ops[0];
 		// Handle logical operators recursively
-		if (op === "AND") {
-			if (node.AND.length === 0) throw new InsightError("AND key cannot be empty");
-			return (node.AND as any[]).every((c) => this.evalWhere(c, row, datasetId));
-		}
-		if (op === "OR") {
-			if (node.OR.length === 0) throw new InsightError("OR key cannot be empty");
-			return (node.OR as any[]).some((c) => this.evalWhere(c, row, datasetId));
+		if (op === "AND" || op === "OR") {
+			const sub = node[op];
+			if (!Array.isArray(sub)) {
+				throw new InsightError(`${op} must be an array`);
+			}
+			if (sub.length === 0) {
+				throw new InsightError(`${op} array cannot be empty`);
+			}
+			if (op === "AND") {
+				return sub.every((cond) => this.evalWhere(cond, row, datasetId));
+			}
+			return sub.some((cond) => this.evalWhere(cond, row, datasetId));
 		}
 		if (op === "NOT") return !this.evalWhere(node.NOT, row, datasetId);
 
 		if (op === "LT" || op === "GT" || op === "EQ") {
-			const cmp = node[op];
-			const field = Object.keys(cmp)[0];
-			const value = cmp[field];
-			const v = this.getField(row, field, datasetId);
-			if (typeof v !== "number") throw new InsightError("LT, GT, EQ require a number");
-			if (typeof value !== "number") throw new InsightError("LT, GT, EQ require a number");
-			if (op === "LT") return v < value;
-			if (op === "GT") return v > value;
-			return v === value;
+			return this.evalComparator(op, node[op], row, datasetId);
 		}
 
 		if (op === "IS") {
@@ -123,6 +120,34 @@ export class QueryHelpers {
 		}
 
 		return false;
+	}
+
+	private evalComparator(op: string, cmp: any, row: any, datasetId: string): boolean {
+		if (!cmp || typeof cmp !== "object") {
+			throw new InsightError(`${op} must compare an object`);
+		}
+		const keys = Object.keys(cmp);
+		if (keys.length !== 1) {
+			throw new InsightError(`${op} must have exactly one key`);
+		}
+
+		const field = keys[0];
+		const value = cmp[field];
+		const v = this.getField(row, field, datasetId);
+
+		// Validate numeric fields
+		const numeric = new Set(["avg", "pass", "fail", "audit", "year"]);
+		const fieldName = field.split("_")[1];
+		if (!numeric.has(fieldName)) {
+			throw new InsightError(`${op} can only be used with numeric fields`);
+		}
+		if (typeof v !== "number" || typeof value !== "number") {
+			throw new InsightError(`${op} requires numeric values`);
+		}
+
+		if (op === "LT") return v < value;
+		if (op === "GT") return v > value;
+		return v === value;
 	}
 
 	private evalIs(node: any, row: any, datasetId: string): boolean {
