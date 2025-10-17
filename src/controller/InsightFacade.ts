@@ -161,6 +161,23 @@ export default class InsightFacade implements IInsightFacade {
 	}
 
 	public async performQuery(query: unknown): Promise<InsightResult[]> {
+		const datasets = new Map<string, DatasetObject>();
+		const fromDisk = await this.collectDatasetsFromDisk();
+
+		// Build an array of promises to read all dataset files concurrently
+		const loadPromises = fromDisk.map(async (ds) => {
+			const filePath = path.join(DATA_DIR, `${ds.id}.json`);
+			const fileContent = await fs.readFile(filePath, "utf8");
+			const data = JSON.parse(fileContent);
+
+			const datasetObj = new DatasetObject(ds.id, ds.kind, ds.numRows);
+			datasetObj.sections = data.rows;
+			datasets.set(ds.id, datasetObj);
+		});
+
+		// Wait for all reads to complete
+		await Promise.all(loadPromises);
+
 		const runQuery = new QueryHelpers(this._datasets as any);
 		return runQuery.run(query as any);
 	}
