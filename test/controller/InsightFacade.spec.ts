@@ -12,7 +12,7 @@ import { clearDisk, getContentFromArchives, loadTestQuery } from "../TestUtil";
 import * as path from "node:path";
 import * as fs from "node:fs/promises";
 
-const DATA_DIR = path.resolve("./data");
+const DATA_DIR: string = path.resolve(__dirname, "../../data");
 import { expect, use } from "chai";
 import chaiAsPromised from "chai-as-promised";
 

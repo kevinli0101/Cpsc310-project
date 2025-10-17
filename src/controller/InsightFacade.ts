@@ -12,7 +12,7 @@ import JSZip = require("jszip");
 
 import { QueryHelpers } from "./QueryHelpers";
 import { DummySection, Section } from "./InsightFacadeSection";
-const DATA_DIR = path.resolve("./data");
+const DATA_DIR: string = path.resolve(__dirname, "../../data");
 
 type StoredSection = {
 	uuid: string;
@@ -179,7 +179,7 @@ export default class InsightFacade implements IInsightFacade {
 		const fromDisk = await this.collectDatasetsFromDisk(seenIds); // Get all the none duplicate id
 		for (const ds of fromDisk) {
 			this._datasets.set(ds.id, ds);
-			result.push(ds);
+			result.push({ id: ds.id, kind: ds.kind, numRows: ds.numRows });
 		}
 
 		return result;
