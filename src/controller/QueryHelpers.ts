@@ -50,7 +50,7 @@ export class QueryHelpers {
 		}
 
 		// Only allow valid keys
-		const allowed = ["WHERE", "OPTIONS", "TRANSFORMATIONS"];
+		const allowed = ["WHERE", "OPTIONS"];
 		for (const k of Object.keys(query)) {
 			if (!allowed.includes(k)) {
 				throw new InsightError("Invalid top-level key: " + k);
