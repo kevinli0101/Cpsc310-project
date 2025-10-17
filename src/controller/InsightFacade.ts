@@ -167,18 +167,10 @@ export default class InsightFacade implements IInsightFacade {
 
 	public async listDatasets(): Promise<InsightDataset[]> {
 		const result: InsightDataset[] = [];
-		const seenIds = new Set<string>();
-
-		// Retrieve from local
-		this._datasets.forEach((ds: InsightDataset, id: string) => {
-			result.push({ id: id, kind: ds.kind, numRows: ds.numRows });
-			seenIds.add(id);
-		});
 
 		// Retrieve from disk
-		const fromDisk = await this.collectDatasetsFromDisk(seenIds); // Get all the none duplicate id
+		const fromDisk = await this.collectDatasetsFromDisk();
 		for (const ds of fromDisk) {
-			this._datasets.set(ds.id, ds);
 			result.push({ id: ds.id, kind: ds.kind, numRows: ds.numRows });
 		}
 
@@ -186,7 +178,7 @@ export default class InsightFacade implements IInsightFacade {
 	}
 
 	// Get the dataset from Disk with no duplicate id.
-	private async collectDatasetsFromDisk(seen: Set<string>): Promise<InsightDataset[]> {
+	private async collectDatasetsFromDisk(): Promise<InsightDataset[]> {
 		const out: InsightDataset[] = [];
 
 		await fs.mkdir(DATA_DIR, { recursive: true }); // ensure the path exist
@@ -196,24 +188,17 @@ export default class InsightFacade implements IInsightFacade {
 		const candidates: Array<{ id: string; filePath: string }> = [];
 
 		// check the files in Disk
-		for (const ent of entries) {
-			if (!ent.isFile()) {
-				// Check if it is a file.
+		for (const entry of entries) {
+			if (!entry.isFile()) {
 				continue;
 			}
-			if (!ent.name.endsWith(".json")) {
+			if (!entry.name.endsWith(".json")) {
 				// Check if it is a json file (when we add it into the Disk we enforce it to be json)
 				continue;
 			}
 
-			const id = path.parse(ent.name).name;
-
-			if (seen.has(id)) {
-				// Check if the id is duplicate for listing.
-				continue;
-			}
-
-			const filePath = path.join(DATA_DIR, ent.name);
+			const id = path.parse(entry.name).name;
+			const filePath = path.join(DATA_DIR, entry.name);
 			candidates.push({ id, filePath });
 		}
 
@@ -227,7 +212,6 @@ export default class InsightFacade implements IInsightFacade {
 		for (const r of results) {
 			if (r !== null) {
 				out.push(r);
-				seen.add(r.id);
 			}
 		}
 		return out;
