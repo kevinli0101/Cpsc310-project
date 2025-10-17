@@ -171,7 +171,6 @@ export default class InsightFacade implements IInsightFacade {
 		// Retrieve from disk
 		const fromDisk = await this.collectDatasetsFromDisk();
 		for (const ds of fromDisk) {
-			this._datasets.set(ds.id, ds);
 			result.push({ id: ds.id, kind: ds.kind, numRows: ds.numRows });
 		}
 
