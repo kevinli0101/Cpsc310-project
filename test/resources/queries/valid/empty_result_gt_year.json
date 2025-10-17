@@ -1,11 +1,11 @@
 {
-	"title": "SELECT dept, avg WHERE avg > 97",
+	"title": "SELECT dept, avg WHERE year > 2016",
 	"input": {
 		"WHERE": {
 			"OR": [
 				{
 					"GT": {
-						"sections_avg": 200
+						"sections_year": 2016
 					}
 				}
 			]
@@ -14,8 +14,7 @@
 			"COLUMNS": [
 				"sections_dept",
 				"sections_avg"
-			],
-			"ORDER": "sections_avg"
+			]
 		}
 	},
 	"errorExpected": false,
