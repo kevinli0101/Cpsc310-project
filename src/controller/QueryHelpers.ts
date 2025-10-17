@@ -93,7 +93,7 @@ export class QueryHelpers {
 		// Empty WHERE = match all rows
 		if (!node || (typeof node === "object" && Object.keys(node).length === 0)) return true;
 		const ops = Object.keys(node);
-		if (ops.length !== 1) return false;
+		if (ops.length !== 1) throw new InsightError("FILTER must have exactly one key");
 		const op = ops[0];
 		// Handle logical operators recursively
 		if (op === "AND" || op === "OR") {
