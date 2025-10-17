@@ -164,7 +164,7 @@ export default class InsightFacade implements IInsightFacade {
 		const datasets = new Map<string, DatasetObject>();
 		const fromDisk = await this.collectDatasetsFromDisk();
 
-		// Build an array of promises to read all dataset files concurrently
+		// Create list of promises
 		const loadPromises = fromDisk.map(async (ds) => {
 			const filePath = path.join(DATA_DIR, `${ds.id}.json`);
 			const fileContent = await fs.readFile(filePath, "utf8");
@@ -174,21 +174,28 @@ export default class InsightFacade implements IInsightFacade {
 			datasetObj.sections = data.rows;
 			datasets.set(ds.id, datasetObj);
 		});
-
-		// Wait for all reads to complete
 		await Promise.all(loadPromises);
 
-		const runQuery = new QueryHelpers(this._datasets as any);
+		const runQuery = new QueryHelpers(datasets as any);
 		return runQuery.run(query as any);
 	}
 
 	public async listDatasets(): Promise<InsightDataset[]> {
 		const result: InsightDataset[] = [];
+		const seenIds = new Set<string>();
+
+		// Check for already added, don't load again
+		this._datasets.forEach((ds: InsightDataset, id: string) => {
+			result.push({ id, kind: ds.kind, numRows: ds.numRows });
+			seenIds.add(id);
+		});
 
 		// Retrieve from disk
 		const fromDisk = await this.collectDatasetsFromDisk();
 		for (const ds of fromDisk) {
-			result.push({ id: ds.id, kind: ds.kind, numRows: ds.numRows });
+			if (!seenIds.has(ds.id)) {
+				result.push({ id: ds.id, kind: ds.kind, numRows: ds.numRows });
+			}
 		}
 
 		return result;
