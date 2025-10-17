@@ -12,7 +12,7 @@ import JSZip = require("jszip");
 
 import { QueryHelpers } from "./QueryHelpers";
 import { DummySection, Section } from "./InsightFacadeSection";
-const DATA_DIR: string = path.resolve(__dirname, "../../data");
+const DATA_DIR = path.resolve("./data");
 
 type StoredSection = {
 	uuid: string;
