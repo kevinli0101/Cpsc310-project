@@ -286,7 +286,19 @@ describe("InsightFacade", function () {
 			expect(datasets).to.be.empty;
 		});
 		it("should successfully list one dataset", async function () {
-			await facade.addDataset("ubc", aanbSections, InsightDatasetKind.Sections);
+			await facade.addDataset("aanb", aanbSections, InsightDatasetKind.Sections);
+			const datasets = await facade.listDatasets();
+
+			expect(datasets).to.be.length(1);
+			// The two assertions below were referenced from ChatGPT
+			expect(datasets[0]).include({
+				id: "aanb",
+				kind: InsightDatasetKind.Sections,
+			});
+			expect(datasets[0].numRows).greaterThan(0);
+		});
+		it("should successfully list the big dataset", async function () {
+			await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
 			const datasets = await facade.listDatasets();
 
 			expect(datasets).to.be.length(1);
@@ -295,7 +307,7 @@ describe("InsightFacade", function () {
 				id: "ubc",
 				kind: InsightDatasetKind.Sections,
 			});
-			expect(datasets[0].numRows).greaterThan(0);
+			expect(datasets[0].numRows).to.eq(64612);
 		});
 		it("should successfully list two datasets", async function () {
 			await facade.addDataset("ubc", aanbSections, InsightDatasetKind.Sections);
