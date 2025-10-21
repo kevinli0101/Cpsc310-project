@@ -299,19 +299,27 @@ export default class InsightFacade implements IInsightFacade {
 // For the given array of information, check if any of the information is undefined and return the array to an instance of class Section.
 // Takes a JSON row and maps it to a Section object, return object or null
 function toSection(row: any): Section | null {
+	const MIN_YEAR = 1900;
 	try {
 		const id: string = String(row.id);
 		const course: string = String(row.Course);
 		const title: string = String(row.Title);
 		const professor: string = row.Professor ? String(row.Professor) : "";
 		const subject: string = String(row.Subject);
-		const year: number = parseYear(row.Year);
 		const avg: number = parseFloat(String(row.Avg)) || 0;
 		const pass: number = parseInt(String(row.Pass)) || 0;
 		const fail: number = parseInt(String(row.Fail)) || 0;
 		const audit: number = parseInt(String(row.Audit)) || 0;
+		let year: number;
 
-		if (!id || !course || !title || !subject || year === undefined) {
+		const section: string = String(row.Section);
+		if (section === "overall") {
+			year = MIN_YEAR;
+		} else {
+			year = parseInt(String(row.Year));
+		}
+
+		if (!id || !course || !title || !subject || isNaN(year)) {
 			return null;
 		}
 
@@ -319,22 +327,6 @@ function toSection(row: any): Section | null {
 	} catch {
 		return null;
 	}
-}
-
-function parseYear(year: number): number {
-	const MIN_YEAR = 1900;
-	let parsedYear: number;
-
-	if (String(year).toLowerCase() === "overall") {
-		parsedYear = MIN_YEAR;
-	} else {
-		parsedYear = parseInt(String(year));
-		if (isNaN(parsedYear)) {
-			parsedYear = MIN_YEAR;
-		}
-	}
-
-	return parsedYear;
 }
 
 class DatasetObject implements InsightDataset {
