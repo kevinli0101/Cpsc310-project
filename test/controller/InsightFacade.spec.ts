@@ -458,6 +458,7 @@ describe("InsightFacade", function () {
 		it("[valid/all_columns.json] SELECT all WHERE dept = cpsc AND year !< 2015 AND audit != 0", checkQuery);
 		it("[valid/empty_result_gt_year.json] SELECT all WHERE avg > 200", checkQuery);
 		it("[valid/empty_result_gt_year.json] SELECT all WHERE avg > 200", checkQuery);
+		it("[valid/validListOverall.json] list overall", checkQuery);
 
 		// Invalid tests
 		// structural
