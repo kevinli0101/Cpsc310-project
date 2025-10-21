@@ -25,7 +25,7 @@ In the project folder:
 
 1. `yarn install` to download the packages specified in your project's *package.json* to the *node_modules* directory.
 
-1. `yarn build` to compile your project. You must run this command after making changes to your TypeScript files. If it does not build locally, AutoTest will not be able to build it. This will also run formatting. *If you would like to enable linting, remove `.disabled` from the `eslint.config.mjs.disabled` file and run `yarn build:lint` instead!*
+1. `yarn build` to compile your project. You must run this command after making changes to your TypeScript files. If it does not build locally, AutoTest will not be able to build it. This will also run formatting. *If you would like to enable linting, remove `.disabled` from the `eslint.config.mjs.disabled.disabled` file and run `yarn build:lint` instead!*
 
 1. `yarn test` to run the test suite.
     - To run with coverage, run `yarn cover`
