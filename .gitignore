@@ -4,6 +4,7 @@
 **/.idea/tasks.xml
 **/.idea/checkstyle-idea.xml
 **/.idea/shelf/
+/.idea/prettier.xml
 
 # Node
 node_modules/
@@ -23,3 +24,4 @@ data/
 .DS_Store
 .env
 *.log
+/package-lock.json
