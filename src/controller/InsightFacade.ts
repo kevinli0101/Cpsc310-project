@@ -84,7 +84,7 @@ export default class InsightFacade implements IInsightFacade {
 			await fs.access(filePath); // If successfully access, then it is duplicate and throw the error.
 			throw new InsightError("Duplicate ID!");
 		} catch (e: any) {
-			if (!(e && e.code === "ENOENT")) {
+			if (!(e?.code === "ENOENT")) {
 				// If error in access is not for a Non-existent file, throw that error
 				throw e;
 			}
@@ -146,7 +146,7 @@ export default class InsightFacade implements IInsightFacade {
 			await fs.unlink(filePath); // unlink is the function for deleting
 			existedSomewhere = true; // Show successful remove (no matter dataset remove or not, either one is true the result is true)
 		} catch (e: any) {
-			if (!(e && e.code === "ENOENT")) {
+			if (!(e?.code === "ENOENT")) {
 				// Avoiding other error than not exist file.
 				throw e;
 			}
