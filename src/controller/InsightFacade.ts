@@ -277,14 +277,14 @@ export default class InsightFacade implements IInsightFacade {
 		const sections: Section[] = [];
 		for (const t of texts) {
 			if (!t) continue;
-			let obj: unknown;
+			let obj: any;
 			try {
 				obj = JSON.parse(t);
 			} catch {
-				continue;
+				continue; // ignore errors?
 			}
 
-			const rows: unknown[] = Array.isArray((obj as any)?.result) ? ((obj as any).result as unknown[]) : [];
+			const rows: any[] = Array.isArray((obj as any)?.result) ? ((obj as any).result as any[]) : [];
 
 			for (const row of rows) {
 				const s = toSection(row as any);
@@ -303,23 +303,21 @@ function toSection(row: any): Section | null {
 	try {
 		const id: string = String(row.id);
 		const course: string = String(row.Course);
-		const title: string = String(row.Title);
+		const title: string = String(row.Title) || "";
 		const professor: string = row.Professor ? String(row.Professor) : "";
 		const subject: string = String(row.Subject);
 		const avg: number = parseFloat(String(row.Avg)) || 0;
 		const pass: number = parseInt(String(row.Pass)) || 0;
 		const fail: number = parseInt(String(row.Fail)) || 0;
 		const audit: number = parseInt(String(row.Audit)) || 0;
-		let year: number;
+		let year: number = parseInt(String(row.Year));
 
 		const section: string = String(row.Section);
 		if (section === "overall") {
 			year = MIN_YEAR;
-		} else {
-			year = parseInt(String(row.Year));
 		}
 
-		if (!id || !course || !title || !subject || isNaN(year)) {
+		if (!id || !course || !subject) {
 			return null;
 		}
 
