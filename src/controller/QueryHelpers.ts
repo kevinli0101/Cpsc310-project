@@ -1,4 +1,5 @@
 import { InsightError, InsightResult, ResultTooLargeError } from "./IInsightFacade";
+import { runTransformations } from "./QueryTransform";
 
 export class QueryHelpers {
 	private datasets: Map<string, any>;
@@ -28,9 +29,11 @@ export class QueryHelpers {
 		const filtered = rows.filter((row) => this.evalWhere(query.WHERE, row, datasetId));
 		if (filtered.length > this.MAX_ROW_SIZE) throw new ResultTooLargeError("Query has too many results (>5000");
 
+		const afterTransform = runTransformations(query, filtered, datasetId);
+
 		// Keep only the requested columns
 		const cols: string[] = query.OPTIONS.COLUMNS;
-		const result: InsightResult[] = filtered.map((row) => this.getRows(row, cols, datasetId));
+		const result: InsightResult[] = afterTransform.map((row) => this.getRows(row, cols, datasetId));
 
 		// Apply ORDER if specified
 		const order = query.OPTIONS.ORDER;
