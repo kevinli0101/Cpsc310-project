@@ -11,35 +11,54 @@ import * as fs from "node:fs/promises";
 import JSZip = require("jszip");
 
 import { QueryHelpers } from "./QueryHelpers";
-import { Section } from "./InsightFacadeSection";
-const DATA_DIR: string = path.resolve(__dirname, "../../data");
+// import { DummySection, Section } from "./InsightFacadeSection";
+const DATA_DIR = path.resolve("./data");
+const OVERALL_YEAR_SENTINEL: number = 1900;
 
-export interface StoredDataset {
-	kind: InsightDatasetKind;
-	rows: Object[];
-}
+export interface IRow {}
+
+type SectionRow = {
+	uuid: string;
+	id: string;
+	title: string;
+	instructor: string;
+	dept: string;
+	year: number;
+	avg: number;
+	pass: number;
+	fail: number;
+	audit: number;
+};
+
+export interface RoomRow extends IRow {}
+
+type AnyRow = SectionRow | RoomRow;
+
+type StoredDataset<T extends AnyRow = AnyRow> = { kind: InsightDatasetKind; rows: T[] };
+// type DatasetRecord<T extends AnyRow = AnyRow> = { id: string; kind: InsightDatasetKind; numRows: number; rows?: T[] };
 
 // Write the dataset to data folder
-export async function writeDatasetToDisk(id: string, kind: InsightDatasetKind, sections: Section[]): Promise<void> {
+export async function writeDatasetToDisk<T extends AnyRow>(
+	id: string,
+	kind: InsightDatasetKind,
+	rows: T[]
+): Promise<void> {
 	// Create a path if the path not exist
 	await fs.mkdir(DATA_DIR, { recursive: true });
 
-	// Change the object into normal array.
-	const rows: Object[] = [];
-	for (const s of sections) {
-		rows.push(Section.toObject(s));
-	}
-
-	// Form of how to write into the file.
-	const payload: StoredDataset = {
-		kind: kind,
-		rows: rows,
-	};
-
 	const fileName: string = id + ".json";
 	const filePath: string = path.join(DATA_DIR, fileName);
-	// stringify can change the object into Json and writeFile would write the content to the file.
-	await fs.writeFile(filePath, JSON.stringify(payload));
+
+	const datasetKind: InsightDatasetKind = kind;
+	const datasetRows: T[] = rows;
+
+	const payload: StoredDataset = {
+		kind: datasetKind,
+		rows: datasetRows as AnyRow[],
+	};
+
+	const textToWrite: string = JSON.stringify(payload);
+	await fs.writeFile(filePath, textToWrite);
 }
 
 /**
@@ -51,19 +70,9 @@ export default class InsightFacade implements IInsightFacade {
 	private _datasets: Map<string, InsightDataset> = new Map<string, InsightDataset>();
 
 	public async addDataset(id: string, content: string, kind: InsightDatasetKind): Promise<string[]> {
-		this.validateId(id);
-
-		// Check for id in disk/cache
-		const filePath: string = path.join(DATA_DIR, id + ".json");
-		try {
-			await fs.access(filePath); // If successfully access, then it is duplicate and throw the error.
-			throw new InsightError("Duplicate ID!");
-		} catch (e: any) {
-			if (!(e?.code === "ENOENT")) {
-				// If error in access is not for a Non-existent file, throw that error
-				throw e;
-			}
-		}
+		this.assertIdFormat(id);
+		this.assertIdNew(id);
+		await this.assertNotExistsOnDisk(id);
 
 		let zip: JSZip;
 		try {
@@ -73,39 +82,78 @@ export default class InsightFacade implements IInsightFacade {
 			throw new InsightError("Invalid content");
 		}
 
-		const sections: Section[] = await this.parseSectionsFromZip(zip);
-		if (sections.length === 0) {
-			throw new InsightError("Invalid content: no valid sections.");
+		const rowsAny: AnyRow[] = await this.parseRowsByKind(zip, kind);
+
+		if (rowsAny.length === 0) {
+			throw new InsightError("Invalid content: no valid rows.");
 		}
 
 		// Call writeDatasetToDisk to store it into cache
-		await writeDatasetToDisk(id, kind, sections);
+		await writeDatasetToDisk(id, kind, rowsAny);
 
-		const numRows = sections.length;
-		const ds = new DatasetObject(id, kind, numRows);
-		ds.sections = sections;
+		const numRows: number = rowsAny.length;
+		const ds: DatasetObject = new DatasetObject(id, kind, numRows);
+		ds.sections = rowsAny;
 
 		this._datasets.set(id, ds);
 
-		return Array.from(this._datasets.keys());
+		const keysArray: string[] = [];
+		this._datasets.forEach((_v: InsightDataset, k: string) => {
+			keysArray.push(k);
+		});
+		return keysArray;
 	}
 
-	private validateId(id: string): void {
-		// Check for valid id, no underscores or whitespace only
-		if (!/^[^\s_][^_]*[^\s_]*$/.test(id)) {
-			throw new InsightError("Invalid ID!");
+	private async parseRowsByKind(zip: JSZip, kind: InsightDatasetKind): Promise<AnyRow[]> {
+		const rows: AnyRow[] = [];
+
+		if (kind === InsightDatasetKind.Sections) {
+			const list: SectionRow[] = await this.parseSectionsFromZip(zip);
+			for (const item of list) {
+				rows.push(item);
+			}
+		} else if (kind === InsightDatasetKind.Rooms) {
+			const listRoom: RoomRow[] = await parseRoomsFromZip(zip);
+			for (const item of listRoom) {
+				rows.push(item);
+			}
+		} else {
+			throw new InsightError("Unsupported dataset kind");
 		}
 
-		// Check for duplicate id in the dataset
+		return rows;
+	}
+
+	private async assertNotExistsOnDisk(id: string): Promise<void> {
+		// Check for id in disk/cache
+		const filePath: string = path.join(DATA_DIR, id + ".json");
+		try {
+			await fs.access(filePath); // If successfully access, then it is duplicate and throw the error.
+			throw new InsightError("Duplicate ID!");
+		} catch (e: any) {
+			if (!(e && e.code === "ENOENT")) {
+				// If error in access is not for a Non-existent file, throw that error
+				throw e;
+			}
+		}
+	}
+
+	private assertIdFormat(id: string): void {
+		const regex: RegExp = /^(?!\s*$)[^\s_]+$/;
+		const match: RegExpMatchArray | null = id.match(regex);
+		if (match === null) {
+			throw new InsightError("Invalid ID!");
+		}
+	}
+
+	private assertIdNew(id: string): void {
 		if (this._datasets.has(id)) {
 			throw new InsightError("Duplicate ID!");
 		}
 	}
 
 	public async removeDataset(id: string): Promise<string> {
-		if (id.match("^(?!\\s*$)[^_]+$") === null) {
-			throw new InsightError("Invalid ID!");
-		}
+		this.assertIdFormat(id);
 
 		const filePath: string = path.join(DATA_DIR, id + ".json");
 		let existedSomewhere: boolean = false;
@@ -121,7 +169,7 @@ export default class InsightFacade implements IInsightFacade {
 			await fs.unlink(filePath); // unlink is the function for deleting
 			existedSomewhere = true; // Show successful remove (no matter dataset remove or not, either one is true the result is true)
 		} catch (e: any) {
-			if (!(e?.code === "ENOENT")) {
+			if (!(e && e.code === "ENOENT")) {
 				// Avoiding other error than not exist file.
 				throw e;
 			}
@@ -136,25 +184,7 @@ export default class InsightFacade implements IInsightFacade {
 	}
 
 	public async performQuery(query: unknown): Promise<InsightResult[]> {
-		const datasets = new Map<string, DatasetObject>();
-		const fromDisk = await this.collectDatasetsFromDisk();
-
-		// Generated by AI: start
-		// Create list of promises
-		const loadPromises = fromDisk.map(async (ds) => {
-			const filePath = path.join(DATA_DIR, `${ds.id}.json`);
-			const fileContent = await fs.readFile(filePath, "utf8");
-			const data = JSON.parse(fileContent);
-
-			const datasetObj = new DatasetObject(ds.id, ds.kind, ds.numRows);
-			datasetObj.sections = data.rows;
-			datasets.set(ds.id, datasetObj);
-		});
-		await Promise.all(loadPromises);
-
-		const allDatasets = new Map([...this._datasets, ...datasets]);
-		// Generated by AI: end
-		const runQuery = new QueryHelpers(allDatasets);
+		const runQuery = new QueryHelpers(this._datasets as any);
 		return runQuery.run(query as any);
 	}
 
@@ -162,17 +192,20 @@ export default class InsightFacade implements IInsightFacade {
 		const result: InsightDataset[] = [];
 		const seenIds = new Set<string>();
 
-		// Check for already added, don't load again
+		// Retrieve from local
 		this._datasets.forEach((ds: InsightDataset, id: string) => {
-			result.push({ id, kind: ds.kind, numRows: ds.numRows });
+			const item: InsightDataset = { id: id, kind: ds.kind, numRows: ds.numRows };
+			result.push(item);
 			seenIds.add(id);
 		});
 
 		// Retrieve from disk
-		const fromDisk = await this.collectDatasetsFromDisk();
+		const fromDisk = await this.collectDatasetsFromDisk(seenIds); // Get all the none duplicate id
 		for (const ds of fromDisk) {
 			if (!seenIds.has(ds.id)) {
-				result.push({ id: ds.id, kind: ds.kind, numRows: ds.numRows });
+				const item: InsightDataset = { id: ds.id, kind: ds.kind, numRows: ds.numRows };
+				result.push(item);
+				seenIds.add(ds.id);
 			}
 		}
 
@@ -180,7 +213,7 @@ export default class InsightFacade implements IInsightFacade {
 	}
 
 	// Get the dataset from Disk with no duplicate id.
-	private async collectDatasetsFromDisk(): Promise<InsightDataset[]> {
+	private async collectDatasetsFromDisk(seen: Set<string>): Promise<InsightDataset[]> {
 		const out: InsightDataset[] = [];
 
 		await fs.mkdir(DATA_DIR, { recursive: true }); // ensure the path exist
@@ -190,17 +223,24 @@ export default class InsightFacade implements IInsightFacade {
 		const candidates: Array<{ id: string; filePath: string }> = [];
 
 		// check the files in Disk
-		for (const entry of entries) {
-			if (!entry.isFile()) {
+		for (const ent of entries) {
+			if (!ent.isFile()) {
+				// Check if it is a file.
 				continue;
 			}
-			if (!entry.name.endsWith(".json")) {
+			if (!ent.name.endsWith(".json")) {
 				// Check if it is a json file (when we add it into the Disk we enforce it to be json)
 				continue;
 			}
 
-			const id = path.parse(entry.name).name;
-			const filePath = path.join(DATA_DIR, entry.name);
+			const id = path.parse(ent.name).name;
+
+			if (seen.has(id)) {
+				// Check if the id is duplicate for listing.
+				continue;
+			}
+
+			const filePath = path.join(DATA_DIR, ent.name);
 			candidates.push({ id, filePath });
 		}
 
@@ -222,16 +262,31 @@ export default class InsightFacade implements IInsightFacade {
 	// read the file
 	private async readDatasetFile(filePath: string, id: string): Promise<InsightDataset | null> {
 		try {
-			const text = await fs.readFile(filePath, "utf8");
-			const parsed = JSON.parse(text) as StoredDataset;
+			const text: string = await fs.readFile(filePath, "utf8");
+			const parsedUnknown: unknown = JSON.parse(text);
 
-			if (!Array.isArray(parsed?.rows)) {
-				return null; // It should be array since when we push it we use array.
+			if (!(parsedUnknown !== null && typeof parsedUnknown === "object")) {
+				return null;
 			}
 
-			const kind: InsightDatasetKind = parsed.kind !== undefined ? parsed.kind : InsightDatasetKind.Sections;
-			const numRows = parsed.rows.length;
-			return { id, kind, numRows };
+			const kindUnknown: unknown = (parsedUnknown as any).kind;
+			const kindIsValid: boolean =
+				kindUnknown === InsightDatasetKind.Sections || kindUnknown === InsightDatasetKind.Rooms;
+			if (!kindIsValid) {
+				return null;
+			}
+
+			const rowsUnknown: unknown = (parsedUnknown as any).rows;
+			if (!Array.isArray(rowsUnknown)) {
+				return null;
+			}
+
+			const head: InsightDataset = {
+				id: id,
+				kind: kindUnknown as InsightDatasetKind,
+				numRows: (rowsUnknown as any[]).length,
+			};
+			return head;
 		} catch {
 			// If is fail we ignore the file.
 			return null;
@@ -239,7 +294,7 @@ export default class InsightFacade implements IInsightFacade {
 	}
 
 	// Map Zip rows to Section objects
-	private async parseSectionsFromZip(zip: JSZip): Promise<Section[]> {
+	private async parseSectionsFromZip(zip: JSZip): Promise<SectionRow[]> {
 		const entries = zip.filter((fullPath, file) => {
 			if (file.dir) return false;
 			const p = fullPath.toLowerCase();
@@ -249,17 +304,17 @@ export default class InsightFacade implements IInsightFacade {
 
 		const texts = await Promise.all(entries.map(async (e) => e.async("string").catch(() => null)));
 
-		const sections: Section[] = [];
+		const sections: SectionRow[] = [];
 		for (const t of texts) {
 			if (!t) continue;
-			let obj: any;
+			let obj: unknown;
 			try {
 				obj = JSON.parse(t);
 			} catch {
-				continue; // ignore errors?
+				continue;
 			}
 
-			const rows: any[] = Array.isArray((obj as any)?.result) ? ((obj as any).result as any[]) : [];
+			const rows: unknown[] = Array.isArray((obj as any)?.result) ? ((obj as any).result as unknown[]) : [];
 
 			for (const row of rows) {
 				const s = toSection(row as any);
@@ -273,40 +328,65 @@ export default class InsightFacade implements IInsightFacade {
 
 // For the given array of information, check if any of the information is undefined and return the array to an instance of class Section.
 // Takes a JSON row and maps it to a Section object, return object or null
-function toSection(row: any): Section | null {
-	const MIN_YEAR = 1900;
+function toSection(row: any): SectionRow | null {
 	try {
-		const id: string = String(row.id);
-		const course: string = String(row.Course);
-		const title: string = String(row.Title) || "";
-		const professor: string = row.Professor ? String(row.Professor) : "";
-		const subject: string = String(row.Subject);
-		const avg: number = parseFloat(String(row.Avg)) || 0;
-		const pass: number = parseInt(String(row.Pass)) || 0;
-		const fail: number = parseInt(String(row.Fail)) || 0;
-		const audit: number = parseInt(String(row.Audit)) || 0;
-		let year: number = parseInt(String(row.Year));
-
-		const section: string = String(row.Section);
-		if (section === "overall") {
-			year = MIN_YEAR;
-		}
-
-		if (!id || !course || !subject) {
+		if (row === null || typeof row !== "object") {
 			return null;
 		}
 
-		return new Section(id, course, title, professor, subject, year, avg, pass, fail, audit);
+		if (row.id === undefined || row.Course === undefined || row.Subject === undefined) {
+			return null;
+		}
+
+		let year: number;
+		const sectionName: string = row.Section !== undefined ? String(row.Section) : "";
+		if (sectionName === "overall" || String(row.Year).toLowerCase() === "overall") {
+			year = OVERALL_YEAR_SENTINEL;
+		} else {
+			const parsedYear: number = parseInt(String(row.Year));
+			year = isNaN(parsedYear) ? OVERALL_YEAR_SENTINEL : parsedYear;
+		}
+
+		const result: SectionRow = {
+			uuid: String(row.id),
+			id: String(row.Course),
+			title: row.Title !== undefined ? String(row.Title) : "",
+			instructor: row.Professor ? String(row.Professor) : "",
+			dept: String(row.Subject),
+			year: year,
+			avg: parseFloat(String(row.Avg)) || 0,
+			pass: parseInt(String(row.Pass)) || 0,
+			fail: parseInt(String(row.Fail)) || 0,
+			audit: parseInt(String(row.Audit)) || 0,
+		};
+		if (!result.uuid || !result.id || !result.dept) return null;
+		return result;
 	} catch {
 		return null;
 	}
 }
 
+// function parseYear(year: number): number {
+// 	const MIN_YEAR = 1900;
+// 	let parsedYear: number;
+
+// 	if (String(year).toLowerCase() === "overall") {
+// 		parsedYear = MIN_YEAR;
+// 	} else {
+// 		parsedYear = parseInt(String(year));
+// 		if (isNaN(parsedYear)) {
+// 			parsedYear = MIN_YEAR;
+// 		}
+// 	}
+
+// 	return parsedYear;
+// }
+
 class DatasetObject implements InsightDataset {
 	public id: string;
 	public kind: InsightDatasetKind;
 	public numRows: number;
-	private _sections: Section[];
+	private _sections: AnyRow[];
 
 	constructor(id: string, kind: InsightDatasetKind, numRows: number) {
 		this.id = id;
@@ -315,11 +395,16 @@ class DatasetObject implements InsightDataset {
 		this._sections = [];
 	}
 
-	public get sections(): Section[] {
+	public get sections(): AnyRow[] {
 		return this._sections;
 	}
 
-	public set sections(value: Section[]) {
+	public set sections(value: AnyRow[]) {
+
 		this._sections = value;
 	}
+}
+
+function parseRoomsFromZip(zip: JSZip): RoomRow[] | PromiseLike<RoomRow[]> {
+	throw new Error("Function not implemented.");
 }
