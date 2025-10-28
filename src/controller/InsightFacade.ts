@@ -11,25 +11,12 @@ import * as fs from "node:fs/promises";
 import JSZip = require("jszip");
 
 import { QueryHelpers } from "./QueryHelpers";
-import { DummySection, Section } from "./InsightFacadeSection";
+import { Section } from "./InsightFacadeSection";
 const DATA_DIR: string = path.resolve(__dirname, "../../data");
-
-type StoredSection = {
-	uuid: string;
-	id: string;
-	title: string;
-	instructor: string;
-	dept: string;
-	year: number;
-	avg: number;
-	pass: number;
-	fail: number;
-	audit: number;
-};
 
 export interface StoredDataset {
 	kind: InsightDatasetKind;
-	rows: StoredSection[];
+	rows: Object[];
 }
 
 // Write the dataset to data folder
@@ -38,21 +25,9 @@ export async function writeDatasetToDisk(id: string, kind: InsightDatasetKind, s
 	await fs.mkdir(DATA_DIR, { recursive: true });
 
 	// Change the object into normal array.
-	const rows: StoredSection[] = [];
+	const rows: Object[] = [];
 	for (const s of sections) {
-		const row: StoredSection = {
-			uuid: s.uuid,
-			id: s.id,
-			title: s.title,
-			instructor: s.instructor,
-			dept: s.dept,
-			year: s.year,
-			avg: s.avg,
-			pass: s.pass,
-			fail: s.fail,
-			audit: s.audit,
-		};
-		rows.push(row);
+		rows.push(Section.toObject(s));
 	}
 
 	// Form of how to write into the file.
@@ -331,7 +306,7 @@ class DatasetObject implements InsightDataset {
 	public id: string;
 	public kind: InsightDatasetKind;
 	public numRows: number;
-	private _sections: Section[] | DummySection[];
+	private _sections: Section[];
 
 	constructor(id: string, kind: InsightDatasetKind, numRows: number) {
 		this.id = id;
@@ -340,11 +315,11 @@ class DatasetObject implements InsightDataset {
 		this._sections = [];
 	}
 
-	public get sections(): Section[] | DummySection[] {
+	public get sections(): Section[] {
 		return this._sections;
 	}
 
-	public set sections(value: Section[] | DummySection[]) {
+	public set sections(value: Section[]) {
 		this._sections = value;
 	}
 }
