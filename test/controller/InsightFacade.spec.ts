@@ -33,6 +33,7 @@ describe("InsightFacade", function () {
 	let aanbSections: string;
 	let cpscSections: string;
 	let emptySections: string;
+	let campusRooms: string;
 
 	before(async function () {
 		// This block runs once and loads the datasets.
@@ -40,6 +41,7 @@ describe("InsightFacade", function () {
 		aanbSections = await getContentFromArchives("aanb.zip");
 		cpscSections = await getContentFromArchives("cpsc.zip");
 		emptySections = await getContentFromArchives("empty.zip");
+		campusRooms = await getContentFromArchives("campus.zip");
 
 		// Just in case there is anything hanging around from a previous run of the test suite
 		await clearDisk();
@@ -155,7 +157,6 @@ describe("InsightFacade", function () {
 
 		it("should successfully add a dataset (first)", async function () {
 			const result = await facade.addDataset("aanb", aanbSections, InsightDatasetKind.Sections);
-
 			expect(result).to.have.members(["aanb"]);
 		});
 
@@ -199,6 +200,11 @@ describe("InsightFacade", function () {
 			} catch (err) {
 				expect(err).to.be.an.instanceOf(InsightError);
 			}
+		});
+
+		it("should successfully add Rooms dataset", async function () {
+			const result = await facade.addDataset("campus", campusRooms, InsightDatasetKind.Rooms);
+			expect(result).to.have.members(["campus"]);
 		});
 	});
 
