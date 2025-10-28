@@ -7,7 +7,7 @@ import {
 	ResultTooLargeError,
 } from "../../src/controller/IInsightFacade";
 import InsightFacade from "../../src/controller/InsightFacade";
-import { DummySection, Section } from "../../src/controller/InsightFacadeSection";
+import { Section } from "../../src/controller/InsightFacadeSection";
 import { clearDisk, getContentFromArchives, loadTestQuery } from "../TestUtil";
 import * as path from "node:path";
 import * as fs from "node:fs/promises";
@@ -60,20 +60,6 @@ describe("InsightFacade", function () {
 			expect(testSection.audit).to.equal(5);
 		});
 
-		it("create a DummySection object", function () {
-			const dummySection = new DummySection();
-			expect(dummySection.uuid).to.equal("dummy");
-			expect(dummySection.id).to.equal("dummy");
-			expect(dummySection.title).to.equal("dummy");
-			expect(dummySection.instructor).to.equal("dummy");
-			expect(dummySection.dept).to.equal("dummy");
-			expect(dummySection.year).to.equal(0);
-			expect(dummySection.avg).to.equal(0);
-			expect(dummySection.pass).to.equal(0);
-			expect(dummySection.fail).to.equal(0);
-			expect(dummySection.audit).to.equal(0);
-		});
-
 		it("set all Section object fields", function () {
 			const testSection = new Section("uuid", "id", "title", "instructor", "dept", 2025, 70, 50, 5, 5);
 			testSection.uuid = "abc";
@@ -96,30 +82,6 @@ describe("InsightFacade", function () {
 			expect(testSection.pass).to.equal(1);
 			expect(testSection.fail).to.equal(0);
 			expect(testSection.audit).to.equal(0);
-		});
-
-		it("set all DummySection object fields", function () {
-			const dummySection = new DummySection();
-			dummySection.uuid = "uuid";
-			dummySection.id = "id";
-			dummySection.title = "title";
-			dummySection.instructor = "instructor";
-			dummySection.dept = "dept";
-			dummySection.year = 2025;
-			dummySection.avg = 70;
-			dummySection.pass = 50;
-			dummySection.fail = 5;
-			dummySection.audit = 5;
-			expect(dummySection.uuid).to.equal("uuid");
-			expect(dummySection.id).to.equal("id");
-			expect(dummySection.title).to.equal("title");
-			expect(dummySection.instructor).to.equal("instructor");
-			expect(dummySection.dept).to.equal("dept");
-			expect(dummySection.year).to.equal(2025);
-			expect(dummySection.avg).to.equal(70);
-			expect(dummySection.pass).to.equal(50);
-			expect(dummySection.fail).to.equal(5);
-			expect(dummySection.audit).to.equal(5);
 		});
 	});
 

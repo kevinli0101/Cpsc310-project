@@ -400,6 +400,7 @@ class DatasetObject implements InsightDataset {
 	}
 
 	public set sections(value: AnyRow[]) {
+
 		this._sections = value;
 	}
 }
