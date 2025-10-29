@@ -7,7 +7,7 @@ import {
 	ResultTooLargeError,
 } from "../../src/controller/IInsightFacade";
 import InsightFacade from "../../src/controller/InsightFacade";
-import { Section } from "../../src/controller/InsightFacadeSection";
+import { Section } from "../../src/controller/FacadeData";
 import { clearDisk, getContentFromArchives, loadTestQuery } from "../TestUtil";
 import * as path from "node:path";
 import * as fs from "node:fs/promises";
