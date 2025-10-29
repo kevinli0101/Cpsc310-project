@@ -306,34 +306,35 @@ export default class InsightFacade implements IInsightFacade {
 
 // TODO: rooms data type, use JSZip and parse5 together
 async function parseRoomsFromZip(zip: JSZip): Promise<Room[]> {
-	const entries = zip.filter((fullPath, file) => {
-		if (file.dir) return false;
-		const p = fullPath.toLowerCase();
-		if (p.includes("__macosx/")) return false;
-		return p.startsWith("courses/");
-	});
-
-	const texts = await Promise.all(entries.map(async (e) => e.async("string").catch(() => null)));
-
-	const rooms: Room[] = [];
-	for (const t of texts) {
-		if (!t) continue;
-		let obj: unknown;
-		try {
-			obj = JSON.parse(t);
-		} catch {
-			continue;
-		}
-
-		const rows: unknown[] = Array.isArray((obj as any)?.result) ? ((obj as any).result as unknown[]) : [];
-
-		for (const row of rows) {
-			const s: Room | null = Room.parseObject(row as any);
-			if (s) rooms.push(s);
-		}
-	}
-
-	return rooms;
+	// const entries = zip.filter((fullPath, file) => {
+	// 	if (file.dir) return false;
+	// 	const p = fullPath.toLowerCase();
+	// 	if (p.includes("__macosx/")) return false;
+	// 	return p.startsWith("courses/");
+	// });
+	//
+	// const texts = await Promise.all(entries.map(async (e) => e.async("string").catch(() => null)));
+	//
+	// const rooms: Room[] = [];
+	// for (const t of texts) {
+	// 	if (!t) continue;
+	// 	let obj: unknown;
+	// 	try {
+	// 		obj = JSON.parse(t);
+	// 	} catch {
+	// 		continue;
+	// 	}
+	//
+	// 	const rows: unknown[] = Array.isArray((obj as any)?.result) ? ((obj as any).result as unknown[]) : [];
+	//
+	// 	for (const row of rows) {
+	// 		const r: Room | null = Room.parseObject(row as any);
+	// 		if (r) rooms.push(r);
+	// 	}
+	// }
+	//
+	// return rooms;
+	throw new Error("parseRoomsFromZip Not implemented");
 }
 
 // NOTE: leave this here because InsightDataset and InsightDatasetKind may introduce coupling
