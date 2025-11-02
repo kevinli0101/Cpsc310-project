@@ -7,7 +7,7 @@ import {
 	ResultTooLargeError,
 } from "../../src/controller/IInsightFacade";
 import InsightFacade from "../../src/controller/InsightFacade";
-import { Section } from "../../src/controller/FacadeData";
+import { Section, Room } from "../../src/controller/FacadeData";
 import { clearDisk, getContentFromArchives, loadTestQuery } from "../TestUtil";
 import * as path from "node:path";
 import * as fs from "node:fs/promises";
@@ -47,7 +47,7 @@ describe("InsightFacade", function () {
 		await clearDisk();
 	});
 
-	describe("SectionObject", function () {
+	describe("FacadeObjects", function () {
 		it("create a Section Object", function () {
 			const testSection = new Section("uuid", "id", "title", "instructor", "dept", 2025, 70, 50, 5, 5);
 			expect(testSection.uuid).to.equal("uuid");
@@ -84,6 +84,44 @@ describe("InsightFacade", function () {
 			expect(testSection.pass).to.equal(1);
 			expect(testSection.fail).to.equal(0);
 			expect(testSection.audit).to.equal(0);
+		});
+
+		it("create and set all Room object fields", function () {
+			const testRoom = new Room(
+				"fullname",
+				"shortname",
+				"number",
+				"name",
+				"address",
+				0,
+				0,
+				0,
+				"type",
+				"furniture",
+				"href"
+			);
+			testRoom.fullname = "P.A. Woodward Instructional Resources Centre";
+			testRoom.shortname = "IRC";
+			testRoom.number = "4";
+			testRoom.name = "IRC_4";
+			testRoom.address = "main mall";
+			testRoom.lat = 100;
+			testRoom.lon = 200;
+			testRoom.seats = 100;
+			testRoom.type = "hall";
+			testRoom.furniture = "chairs and table";
+			testRoom.href = "https://google.com";
+			expect(testRoom.fullname).to.equal("P.A. Woodward Instructional Resources Centre");
+			expect(testRoom.shortname).to.equal("IRC");
+			expect(testRoom.number).to.equal("4");
+			expect(testRoom.name).to.equal("IRC_4");
+			expect(testRoom.address).to.equal("main mall");
+			expect(testRoom.lat).to.equal(100);
+			expect(testRoom.lon).to.equal(200);
+			expect(testRoom.seats).to.equal(100);
+			expect(testRoom.type).to.equal("hall");
+			expect(testRoom.furniture).to.equal("chairs and table");
+			expect(testRoom.href).to.equal("https://google.com");
 		});
 	});
 
