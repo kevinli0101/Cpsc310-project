@@ -303,6 +303,17 @@ describe("InsightFacade", function () {
 			});
 			expect(datasets[0].numRows).greaterThan(0);
 		});
+		it("should successfully list rooms dataset", async function () {
+			await facade.addDataset("campus", campusRooms, InsightDatasetKind.Rooms);
+			const datasets = await facade.listDatasets();
+
+			expect(datasets).to.be.length(1);
+			expect(datasets[0]).include({
+				id: "campus",
+				kind: InsightDatasetKind.Rooms,
+			});
+			expect(datasets[0].numRows).equal(364); // number from Reference UI
+		});
 		it("should successfully list the big dataset", async function () {
 			await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
 			const datasets = await facade.listDatasets();
@@ -466,17 +477,23 @@ describe("InsightFacade", function () {
 			await clearDisk();
 		});
 
-		// Valid tests
+		// Valid sections tests
 		it("[valid/simple.json] SELECT dept, avg WHERE avg > 97", checkQuery);
 		it("[valid/complex.json] SELECT title, avg, pass, instructor, complex", checkQuery);
 		it("[valid/valid_wildcard_end.json] dept WHERE dept = *sc AND avg WHERE avg > 95", checkQuery);
 		it("[valid/valid_wildcard_start.json] dept WHERE depth = c* AND avg WHERE avg > 97", checkQuery);
 		it("[valid/valid_full_or.json] Query testing 3 obj in OR and NOT OR", checkQuery);
-		// NOTE: The test below gives different results compared to the Reference UI
 		it("[valid/all_columns.json] SELECT all WHERE dept = cpsc AND year !< 2015 AND audit != 0", checkQuery);
 		it("[valid/empty_result_gt_year.json] SELECT all WHERE avg > 200", checkQuery);
 		it("[valid/empty_result_gt_year.json] SELECT all WHERE avg > 200", checkQuery);
 		it("[valid/validListOverall.json] list overall", checkQuery);
+		it("[valid/getAverageOfCpscSectionsGroupedByTitle.json] avg cpsc group by title", checkQuery);
+
+		// Valid rooms tests
+		it("[valid/getCountOfRoomsGroupedByFullName.json] room count by name", checkQuery);
+		it("[valid/getRoomsWithTablesAndMaxSeatsGT300SortedInDescending.json] max seats >300 descending", checkQuery);
+		it("[valid/noFilterAllRooms.json] all rooms", checkQuery);
+		it("[valid/sELECTAllWHEREShortname=CHBE.json] all columns for CHBE", checkQuery);
 
 		// Invalid tests
 		// structural
@@ -497,8 +514,11 @@ describe("InsightFacade", function () {
 		it("[invalid/invalid_columns_empty.json] Query with COLUMNS as empty string", checkQuery);
 		it("[invalid/invalid_key.json] Query with invalid key value", checkQuery);
 		it("[invalid/invalid_dataset.json] Query referencing nonexistent dataset", checkQuery);
-		// it("[invalid/invalid_datasets.json] Query referencing multiple datasets", checkQuery);
 		it("[invalid/invalid_wildcard.json] Query with invalid wildcard", checkQuery);
 		it("[invalid/invalid_large.json] Query with too many results", checkQuery);
+		it(
+			"[invalid/invalidHavingKeysInColumnsThatAreNotInTransformation.json] Query with mismatch COLUMNS and TRANSFORMATIONS",
+			checkQuery
+		);
 	});
 });

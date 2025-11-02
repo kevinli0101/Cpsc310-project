@@ -1,0 +1,203 @@
+{
+	"title": "Get count of rooms grouped by Full Name",
+	"input": {
+		"WHERE": {},
+		"OPTIONS": {
+			"COLUMNS": [
+				"rooms_fullname",
+				"count"
+			]
+		},
+		"TRANSFORMATIONS": {
+			"GROUP": [
+				"rooms_fullname"
+			],
+			"APPLY": [
+				{
+					"count": {
+						"COUNT": "rooms_number"
+					}
+				}
+			]
+		}
+	},
+	"errorExpected": false,
+	"expected": [
+		{
+			"rooms_fullname": "Allard Hall (LAW)",
+			"count": 5
+		},
+		{
+			"rooms_fullname": "Anthropology and Sociology",
+			"count": 4
+		},
+		{
+			"rooms_fullname": "Aquatic Ecosystems Research Laboratory",
+			"count": 1
+		},
+		{
+			"rooms_fullname": "Auditorium Annex",
+			"count": 2
+		},
+		{
+			"rooms_fullname": "Biological Sciences",
+			"count": 4
+		},
+		{
+			"rooms_fullname": "Brock Hall Annex",
+			"count": 2
+		},
+		{
+			"rooms_fullname": "Buchanan",
+			"count": 61
+		},
+		{
+			"rooms_fullname": "Centre for Interactive  Research on Sustainability",
+			"count": 1
+		},
+		{
+			"rooms_fullname": "Chemical and Biological Engineering Building",
+			"count": 3
+		},
+		{
+			"rooms_fullname": "Chemistry",
+			"count": 6
+		},
+		{
+			"rooms_fullname": "Civil and Mechanical Engineering",
+			"count": 6
+		},
+		{
+			"rooms_fullname": "Earth and Ocean Sciences - Main",
+			"count": 1
+		},
+		{
+			"rooms_fullname": "Earth Sciences Building",
+			"count": 3
+		},
+		{
+			"rooms_fullname": "Food, Nutrition and Health",
+			"count": 6
+		},
+		{
+			"rooms_fullname": "Forest Sciences Centre",
+			"count": 10
+		},
+		{
+			"rooms_fullname": "Frank Forward",
+			"count": 3
+		},
+		{
+			"rooms_fullname": "Frederic Lasserre",
+			"count": 6
+		},
+		{
+			"rooms_fullname": "Friedman Building",
+			"count": 1
+		},
+		{
+			"rooms_fullname": "Geography",
+			"count": 8
+		},
+		{
+			"rooms_fullname": "Hebb",
+			"count": 4
+		},
+		{
+			"rooms_fullname": "Hennings",
+			"count": 6
+		},
+		{
+			"rooms_fullname": "Henry Angus",
+			"count": 28
+		},
+		{
+			"rooms_fullname": "Hugh Dempster Pavilion",
+			"count": 5
+		},
+		{
+			"rooms_fullname": "Iona Building",
+			"count": 2
+		},
+		{
+			"rooms_fullname": "Irving K Barber Learning Centre",
+			"count": 18
+		},
+		{
+			"rooms_fullname": "Jack Bell Building for the School of Social Work",
+			"count": 7
+		},
+		{
+			"rooms_fullname": "Leonard S. Klinck (also known as CSCI)",
+			"count": 4
+		},
+		{
+			"rooms_fullname": "Life Sciences Centre",
+			"count": 3
+		},
+		{
+			"rooms_fullname": "MacLeod",
+			"count": 6
+		},
+		{
+			"rooms_fullname": "MacMillan",
+			"count": 19
+		},
+		{
+			"rooms_fullname": "Mathematics",
+			"count": 8
+		},
+		{
+			"rooms_fullname": "Mathematics Annex",
+			"count": 1
+		},
+		{
+			"rooms_fullname": "Neville Scarfe",
+			"count": 22
+		},
+		{
+			"rooms_fullname": "Orchard Commons",
+			"count": 21
+		},
+		{
+			"rooms_fullname": "Pharmaceutical Sciences Building",
+			"count": 11
+		},
+		{
+			"rooms_fullname": "Ponderosa Commons: Oak House",
+			"count": 8
+		},
+		{
+			"rooms_fullname": "Robert F. Osborne Centre",
+			"count": 3
+		},
+		{
+			"rooms_fullname": "School of Population and Public Health",
+			"count": 6
+		},
+		{
+			"rooms_fullname": "Student Recreation Centre",
+			"count": 3
+		},
+		{
+			"rooms_fullname": "The Leon and Thea Koerner University Centre",
+			"count": 4
+		},
+		{
+			"rooms_fullname": "War Memorial Gymnasium",
+			"count": 2
+		},
+		{
+			"rooms_fullname": "Wesbrook",
+			"count": 2
+		},
+		{
+			"rooms_fullname": "West Mall Swing Space",
+			"count": 22
+		},
+		{
+			"rooms_fullname": "Woodward (Instructional Resources Centre-IRC)",
+			"count": 16
+		}
+	]
+}
