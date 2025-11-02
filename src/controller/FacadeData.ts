@@ -182,93 +182,18 @@ export class Section implements DatasetRow {
 }
 
 export class Room implements DatasetRow {
-	private get fullname(): string {
-		return this._fullname;
-	}
+	private _fullname: string;
+	private _shortname: string;
+	private _number: string;
+	private _name: string;
+	private _address: string;
+	private _lat: number;
+	private _lon: number;
+	private _seats: number;
+	private _type: string;
+	private _furniture: string;
+	private _href: string;
 
-	private set fullname(value: string) {
-		this._fullname = value;
-	}
-
-	private get shortname(): string {
-		return this._shortname;
-	}
-
-	private set shortname(value: string) {
-		this._shortname = value;
-	}
-
-	private get number(): string {
-		return this._number;
-	}
-
-	private set number(value: string) {
-		this._number = value;
-	}
-
-	private get name(): string {
-		return this._name;
-	}
-
-	private set name(value: string) {
-		this._name = value;
-	}
-
-	private get address(): string {
-		return this._address;
-	}
-
-	private set address(value: string) {
-		this._address = value;
-	}
-
-	private get lat(): number {
-		return this._lat;
-	}
-
-	private set lat(value: number) {
-		this._lat = value;
-	}
-
-	private get lon(): number {
-		return this._lon;
-	}
-
-	private set lon(value: number) {
-		this._lon = value;
-	}
-
-	private get seats(): number {
-		return this._seats;
-	}
-
-	private set seats(value: number) {
-		this._seats = value;
-	}
-
-	private get type(): string {
-		return this._type;
-	}
-
-	private set type(value: string) {
-		this._type = value;
-	}
-
-	private get furniture(): string {
-		return this._furniture;
-	}
-
-	private set furniture(value: string) {
-		this._furniture = value;
-	}
-
-	private get href(): string {
-		return this._href;
-	}
-
-	private set href(value: string) {
-		this._href = value;
-	}
 	constructor(
 		fullname: string,
 		shortname: string,
@@ -294,17 +219,94 @@ export class Room implements DatasetRow {
 		this._furniture = furniture;
 		this._href = href;
 	}
-	private _fullname: string;
-	private _shortname: string;
-	private _number: string;
-	private _name: string;
-	private _address: string;
-	private _lat: number;
-	private _lon: number;
-	private _seats: number;
-	private _type: string;
-	private _furniture: string;
-	private _href: string;
+
+	public get fullname(): string {
+		return this._fullname;
+	}
+
+	public set fullname(value: string) {
+		this._fullname = value;
+	}
+
+	public get shortname(): string {
+		return this._shortname;
+	}
+
+	public set shortname(value: string) {
+		this._shortname = value;
+	}
+
+	public get number(): string {
+		return this._number;
+	}
+
+	public set number(value: string) {
+		this._number = value;
+	}
+
+	public get name(): string {
+		return this._name;
+	}
+
+	public set name(value: string) {
+		this._name = value;
+	}
+
+	public get address(): string {
+		return this._address;
+	}
+
+	public set address(value: string) {
+		this._address = value;
+	}
+
+	public get lat(): number {
+		return this._lat;
+	}
+
+	public set lat(value: number) {
+		this._lat = value;
+	}
+
+	public get lon(): number {
+		return this._lon;
+	}
+
+	public set lon(value: number) {
+		this._lon = value;
+	}
+
+	public get seats(): number {
+		return this._seats;
+	}
+
+	public set seats(value: number) {
+		this._seats = value;
+	}
+
+	public get type(): string {
+		return this._type;
+	}
+
+	public set type(value: string) {
+		this._type = value;
+	}
+
+	public get furniture(): string {
+		return this._furniture;
+	}
+
+	public set furniture(value: string) {
+		this._furniture = value;
+	}
+
+	public get href(): string {
+		return this._href;
+	}
+
+	public set href(value: string) {
+		this._href = value;
+	}
 
 	public toObject(): Object {
 		throw new Error("Method not implemented.");

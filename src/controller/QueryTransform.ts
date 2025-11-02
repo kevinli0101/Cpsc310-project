@@ -144,7 +144,6 @@ const STRING_FIELDS = new Set<string>([
 ]);
 
 function splitKey(k: string): { id: string; field: string } | null {
-	if (typeof k !== "string") return null;
 	const idx = k.indexOf("_");
 	if (idx <= 0 || idx === k.length - 1) return null;
 	return { id: k.slice(0, idx), field: k.slice(idx + 1) };
