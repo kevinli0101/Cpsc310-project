@@ -35,9 +35,12 @@ export class QueryHelpers {
 		const cols: string[] = query.OPTIONS.COLUMNS;
 		const result: InsightResult[] = afterTransform.map((row) => this.getRows(row, cols, datasetId));
 
-		// Apply ORDER if specified
+		// Apply ORDER if specified (Strategy)
 		const order = query.OPTIONS.ORDER;
-		if (order !== undefined) this.applyOrderInPlace(result, order);
+		if (order !== undefined) {
+			const sorter = this.makeOrderStrategy(order);
+			sorter(result);
+		}
 
 		return result;
 	}
@@ -237,18 +240,37 @@ export class QueryHelpers {
 		return output as InsightResult;
 	}
 
-	private applyOrderInPlace(results: InsightResult[], order: any): void {
-		// Written by AI: START
-		const arr = results.map((r, i) => ({ r, i }));
-		const cmpAny = (a: any, b: any): number => (a === b ? 0 : a < b ? -1 : 1);
+	// Strategy Helpers for Sort
 
-		const k = order;
-		arr.sort((a, b) => {
-			const c = cmpAny(a.r[k], b.r[k]);
-			return c !== 0 ? c : a.i - b.i; // stable sort
-		});
+	private cmp(a: any, b: any): number {
+		return a === b ? 0 : a < b ? -1 : 1;
+	}
 
-		for (let i = 0; i < results.length; i++) results[i] = arr[i].r;
-		// Written by AI: END
+	// Factory that returns a sorting strategy (function) based on ORDER
+	// Strategy type: (results: InsightResult[]) => void
+	private makeOrderStrategy(order: any): (results: InsightResult[]) => void {
+		// No ORDER → no-op strategy
+		if (order === undefined || order === null) {
+			return () => {
+				/* noop */
+			};
+		}
+
+		// Single-key ascending (current behavior)
+		if (typeof order === "string") {
+			const key = order;
+			return (results: InsightResult[]) => {
+				const arr = results.map((r, i) => ({ r, i }));
+				arr.sort((a, b) => {
+					const c = this.cmp(a.r[key], b.r[key]);
+					return c !== 0 ? c : a.i - b.i; // stable tie-break
+				});
+				for (let i = 0; i < results.length; i++) results[i] = arr[i].r;
+			};
+		}
+		// Unknown ORDER shape → no-op (or throw InsightError if your spec requires)
+		return () => {
+			/* noop */
+		};
 	}
 }
