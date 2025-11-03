@@ -1,0 +1,1106 @@
+{
+	"title": "No filter all rooms",
+	"input": {
+		"WHERE": {},
+		"OPTIONS": {
+			"COLUMNS": [
+				"rooms_fullname"
+			]
+		}
+	},
+	"errorExpected": false,
+	"expected": [
+		{
+			"rooms_fullname": "Allard Hall (LAW)"
+		},
+		{
+			"rooms_fullname": "Allard Hall (LAW)"
+		},
+		{
+			"rooms_fullname": "Allard Hall (LAW)"
+		},
+		{
+			"rooms_fullname": "Allard Hall (LAW)"
+		},
+		{
+			"rooms_fullname": "Allard Hall (LAW)"
+		},
+		{
+			"rooms_fullname": "Anthropology and Sociology"
+		},
+		{
+			"rooms_fullname": "Anthropology and Sociology"
+		},
+		{
+			"rooms_fullname": "Anthropology and Sociology"
+		},
+		{
+			"rooms_fullname": "Anthropology and Sociology"
+		},
+		{
+			"rooms_fullname": "Aquatic Ecosystems Research Laboratory"
+		},
+		{
+			"rooms_fullname": "Auditorium Annex"
+		},
+		{
+			"rooms_fullname": "Auditorium Annex"
+		},
+		{
+			"rooms_fullname": "Biological Sciences"
+		},
+		{
+			"rooms_fullname": "Biological Sciences"
+		},
+		{
+			"rooms_fullname": "Biological Sciences"
+		},
+		{
+			"rooms_fullname": "Biological Sciences"
+		},
+		{
+			"rooms_fullname": "Brock Hall Annex"
+		},
+		{
+			"rooms_fullname": "Brock Hall Annex"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Buchanan"
+		},
+		{
+			"rooms_fullname": "Centre for Interactive  Research on Sustainability"
+		},
+		{
+			"rooms_fullname": "Chemical and Biological Engineering Building"
+		},
+		{
+			"rooms_fullname": "Chemical and Biological Engineering Building"
+		},
+		{
+			"rooms_fullname": "Chemical and Biological Engineering Building"
+		},
+		{
+			"rooms_fullname": "Chemistry"
+		},
+		{
+			"rooms_fullname": "Chemistry"
+		},
+		{
+			"rooms_fullname": "Chemistry"
+		},
+		{
+			"rooms_fullname": "Chemistry"
+		},
+		{
+			"rooms_fullname": "Chemistry"
+		},
+		{
+			"rooms_fullname": "Chemistry"
+		},
+		{
+			"rooms_fullname": "Civil and Mechanical Engineering"
+		},
+		{
+			"rooms_fullname": "Civil and Mechanical Engineering"
+		},
+		{
+			"rooms_fullname": "Civil and Mechanical Engineering"
+		},
+		{
+			"rooms_fullname": "Civil and Mechanical Engineering"
+		},
+		{
+			"rooms_fullname": "Civil and Mechanical Engineering"
+		},
+		{
+			"rooms_fullname": "Civil and Mechanical Engineering"
+		},
+		{
+			"rooms_fullname": "Earth and Ocean Sciences - Main"
+		},
+		{
+			"rooms_fullname": "Earth Sciences Building"
+		},
+		{
+			"rooms_fullname": "Earth Sciences Building"
+		},
+		{
+			"rooms_fullname": "Earth Sciences Building"
+		},
+		{
+			"rooms_fullname": "Food, Nutrition and Health"
+		},
+		{
+			"rooms_fullname": "Food, Nutrition and Health"
+		},
+		{
+			"rooms_fullname": "Food, Nutrition and Health"
+		},
+		{
+			"rooms_fullname": "Food, Nutrition and Health"
+		},
+		{
+			"rooms_fullname": "Food, Nutrition and Health"
+		},
+		{
+			"rooms_fullname": "Food, Nutrition and Health"
+		},
+		{
+			"rooms_fullname": "Forest Sciences Centre"
+		},
+		{
+			"rooms_fullname": "Forest Sciences Centre"
+		},
+		{
+			"rooms_fullname": "Forest Sciences Centre"
+		},
+		{
+			"rooms_fullname": "Forest Sciences Centre"
+		},
+		{
+			"rooms_fullname": "Forest Sciences Centre"
+		},
+		{
+			"rooms_fullname": "Forest Sciences Centre"
+		},
+		{
+			"rooms_fullname": "Forest Sciences Centre"
+		},
+		{
+			"rooms_fullname": "Forest Sciences Centre"
+		},
+		{
+			"rooms_fullname": "Forest Sciences Centre"
+		},
+		{
+			"rooms_fullname": "Forest Sciences Centre"
+		},
+		{
+			"rooms_fullname": "Frank Forward"
+		},
+		{
+			"rooms_fullname": "Frank Forward"
+		},
+		{
+			"rooms_fullname": "Frank Forward"
+		},
+		{
+			"rooms_fullname": "Frederic Lasserre"
+		},
+		{
+			"rooms_fullname": "Frederic Lasserre"
+		},
+		{
+			"rooms_fullname": "Frederic Lasserre"
+		},
+		{
+			"rooms_fullname": "Frederic Lasserre"
+		},
+		{
+			"rooms_fullname": "Frederic Lasserre"
+		},
+		{
+			"rooms_fullname": "Frederic Lasserre"
+		},
+		{
+			"rooms_fullname": "Friedman Building"
+		},
+		{
+			"rooms_fullname": "Geography"
+		},
+		{
+			"rooms_fullname": "Geography"
+		},
+		{
+			"rooms_fullname": "Geography"
+		},
+		{
+			"rooms_fullname": "Geography"
+		},
+		{
+			"rooms_fullname": "Geography"
+		},
+		{
+			"rooms_fullname": "Geography"
+		},
+		{
+			"rooms_fullname": "Geography"
+		},
+		{
+			"rooms_fullname": "Geography"
+		},
+		{
+			"rooms_fullname": "Hebb"
+		},
+		{
+			"rooms_fullname": "Hebb"
+		},
+		{
+			"rooms_fullname": "Hebb"
+		},
+		{
+			"rooms_fullname": "Hebb"
+		},
+		{
+			"rooms_fullname": "Hennings"
+		},
+		{
+			"rooms_fullname": "Hennings"
+		},
+		{
+			"rooms_fullname": "Hennings"
+		},
+		{
+			"rooms_fullname": "Hennings"
+		},
+		{
+			"rooms_fullname": "Hennings"
+		},
+		{
+			"rooms_fullname": "Hennings"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Henry Angus"
+		},
+		{
+			"rooms_fullname": "Hugh Dempster Pavilion"
+		},
+		{
+			"rooms_fullname": "Hugh Dempster Pavilion"
+		},
+		{
+			"rooms_fullname": "Hugh Dempster Pavilion"
+		},
+		{
+			"rooms_fullname": "Hugh Dempster Pavilion"
+		},
+		{
+			"rooms_fullname": "Hugh Dempster Pavilion"
+		},
+		{
+			"rooms_fullname": "Iona Building"
+		},
+		{
+			"rooms_fullname": "Iona Building"
+		},
+		{
+			"rooms_fullname": "Irving K Barber Learning Centre"
+		},
+		{
+			"rooms_fullname": "Irving K Barber Learning Centre"
+		},
+		{
+			"rooms_fullname": "Irving K Barber Learning Centre"
+		},
+		{
+			"rooms_fullname": "Irving K Barber Learning Centre"
+		},
+		{
+			"rooms_fullname": "Irving K Barber Learning Centre"
+		},
+		{
+			"rooms_fullname": "Irving K Barber Learning Centre"
+		},
+		{
+			"rooms_fullname": "Irving K Barber Learning Centre"
+		},
+		{
+			"rooms_fullname": "Irving K Barber Learning Centre"
+		},
+		{
+			"rooms_fullname": "Irving K Barber Learning Centre"
+		},
+		{
+			"rooms_fullname": "Irving K Barber Learning Centre"
+		},
+		{
+			"rooms_fullname": "Irving K Barber Learning Centre"
+		},
+		{
+			"rooms_fullname": "Irving K Barber Learning Centre"
+		},
+		{
+			"rooms_fullname": "Irving K Barber Learning Centre"
+		},
+		{
+			"rooms_fullname": "Irving K Barber Learning Centre"
+		},
+		{
+			"rooms_fullname": "Irving K Barber Learning Centre"
+		},
+		{
+			"rooms_fullname": "Irving K Barber Learning Centre"
+		},
+		{
+			"rooms_fullname": "Irving K Barber Learning Centre"
+		},
+		{
+			"rooms_fullname": "Irving K Barber Learning Centre"
+		},
+		{
+			"rooms_fullname": "Jack Bell Building for the School of Social Work"
+		},
+		{
+			"rooms_fullname": "Jack Bell Building for the School of Social Work"
+		},
+		{
+			"rooms_fullname": "Jack Bell Building for the School of Social Work"
+		},
+		{
+			"rooms_fullname": "Jack Bell Building for the School of Social Work"
+		},
+		{
+			"rooms_fullname": "Jack Bell Building for the School of Social Work"
+		},
+		{
+			"rooms_fullname": "Jack Bell Building for the School of Social Work"
+		},
+		{
+			"rooms_fullname": "Jack Bell Building for the School of Social Work"
+		},
+		{
+			"rooms_fullname": "Leonard S. Klinck (also known as CSCI)"
+		},
+		{
+			"rooms_fullname": "Leonard S. Klinck (also known as CSCI)"
+		},
+		{
+			"rooms_fullname": "Leonard S. Klinck (also known as CSCI)"
+		},
+		{
+			"rooms_fullname": "Leonard S. Klinck (also known as CSCI)"
+		},
+		{
+			"rooms_fullname": "Life Sciences Centre"
+		},
+		{
+			"rooms_fullname": "Life Sciences Centre"
+		},
+		{
+			"rooms_fullname": "Life Sciences Centre"
+		},
+		{
+			"rooms_fullname": "MacLeod"
+		},
+		{
+			"rooms_fullname": "MacLeod"
+		},
+		{
+			"rooms_fullname": "MacLeod"
+		},
+		{
+			"rooms_fullname": "MacLeod"
+		},
+		{
+			"rooms_fullname": "MacLeod"
+		},
+		{
+			"rooms_fullname": "MacLeod"
+		},
+		{
+			"rooms_fullname": "MacMillan"
+		},
+		{
+			"rooms_fullname": "MacMillan"
+		},
+		{
+			"rooms_fullname": "MacMillan"
+		},
+		{
+			"rooms_fullname": "MacMillan"
+		},
+		{
+			"rooms_fullname": "MacMillan"
+		},
+		{
+			"rooms_fullname": "MacMillan"
+		},
+		{
+			"rooms_fullname": "MacMillan"
+		},
+		{
+			"rooms_fullname": "MacMillan"
+		},
+		{
+			"rooms_fullname": "MacMillan"
+		},
+		{
+			"rooms_fullname": "MacMillan"
+		},
+		{
+			"rooms_fullname": "MacMillan"
+		},
+		{
+			"rooms_fullname": "MacMillan"
+		},
+		{
+			"rooms_fullname": "MacMillan"
+		},
+		{
+			"rooms_fullname": "MacMillan"
+		},
+		{
+			"rooms_fullname": "MacMillan"
+		},
+		{
+			"rooms_fullname": "MacMillan"
+		},
+		{
+			"rooms_fullname": "MacMillan"
+		},
+		{
+			"rooms_fullname": "MacMillan"
+		},
+		{
+			"rooms_fullname": "MacMillan"
+		},
+		{
+			"rooms_fullname": "Mathematics"
+		},
+		{
+			"rooms_fullname": "Mathematics"
+		},
+		{
+			"rooms_fullname": "Mathematics"
+		},
+		{
+			"rooms_fullname": "Mathematics"
+		},
+		{
+			"rooms_fullname": "Mathematics"
+		},
+		{
+			"rooms_fullname": "Mathematics"
+		},
+		{
+			"rooms_fullname": "Mathematics"
+		},
+		{
+			"rooms_fullname": "Mathematics"
+		},
+		{
+			"rooms_fullname": "Mathematics Annex"
+		},
+		{
+			"rooms_fullname": "Neville Scarfe"
+		},
+		{
+			"rooms_fullname": "Neville Scarfe"
+		},
+		{
+			"rooms_fullname": "Neville Scarfe"
+		},
+		{
+			"rooms_fullname": "Neville Scarfe"
+		},
+		{
+			"rooms_fullname": "Neville Scarfe"
+		},
+		{
+			"rooms_fullname": "Neville Scarfe"
+		},
+		{
+			"rooms_fullname": "Neville Scarfe"
+		},
+		{
+			"rooms_fullname": "Neville Scarfe"
+		},
+		{
+			"rooms_fullname": "Neville Scarfe"
+		},
+		{
+			"rooms_fullname": "Neville Scarfe"
+		},
+		{
+			"rooms_fullname": "Neville Scarfe"
+		},
+		{
+			"rooms_fullname": "Neville Scarfe"
+		},
+		{
+			"rooms_fullname": "Neville Scarfe"
+		},
+		{
+			"rooms_fullname": "Neville Scarfe"
+		},
+		{
+			"rooms_fullname": "Neville Scarfe"
+		},
+		{
+			"rooms_fullname": "Neville Scarfe"
+		},
+		{
+			"rooms_fullname": "Neville Scarfe"
+		},
+		{
+			"rooms_fullname": "Neville Scarfe"
+		},
+		{
+			"rooms_fullname": "Neville Scarfe"
+		},
+		{
+			"rooms_fullname": "Neville Scarfe"
+		},
+		{
+			"rooms_fullname": "Neville Scarfe"
+		},
+		{
+			"rooms_fullname": "Neville Scarfe"
+		},
+		{
+			"rooms_fullname": "Orchard Commons"
+		},
+		{
+			"rooms_fullname": "Orchard Commons"
+		},
+		{
+			"rooms_fullname": "Orchard Commons"
+		},
+		{
+			"rooms_fullname": "Orchard Commons"
+		},
+		{
+			"rooms_fullname": "Orchard Commons"
+		},
+		{
+			"rooms_fullname": "Orchard Commons"
+		},
+		{
+			"rooms_fullname": "Orchard Commons"
+		},
+		{
+			"rooms_fullname": "Orchard Commons"
+		},
+		{
+			"rooms_fullname": "Orchard Commons"
+		},
+		{
+			"rooms_fullname": "Orchard Commons"
+		},
+		{
+			"rooms_fullname": "Orchard Commons"
+		},
+		{
+			"rooms_fullname": "Orchard Commons"
+		},
+		{
+			"rooms_fullname": "Orchard Commons"
+		},
+		{
+			"rooms_fullname": "Orchard Commons"
+		},
+		{
+			"rooms_fullname": "Orchard Commons"
+		},
+		{
+			"rooms_fullname": "Orchard Commons"
+		},
+		{
+			"rooms_fullname": "Orchard Commons"
+		},
+		{
+			"rooms_fullname": "Orchard Commons"
+		},
+		{
+			"rooms_fullname": "Orchard Commons"
+		},
+		{
+			"rooms_fullname": "Orchard Commons"
+		},
+		{
+			"rooms_fullname": "Orchard Commons"
+		},
+		{
+			"rooms_fullname": "Pharmaceutical Sciences Building"
+		},
+		{
+			"rooms_fullname": "Pharmaceutical Sciences Building"
+		},
+		{
+			"rooms_fullname": "Pharmaceutical Sciences Building"
+		},
+		{
+			"rooms_fullname": "Pharmaceutical Sciences Building"
+		},
+		{
+			"rooms_fullname": "Pharmaceutical Sciences Building"
+		},
+		{
+			"rooms_fullname": "Pharmaceutical Sciences Building"
+		},
+		{
+			"rooms_fullname": "Pharmaceutical Sciences Building"
+		},
+		{
+			"rooms_fullname": "Pharmaceutical Sciences Building"
+		},
+		{
+			"rooms_fullname": "Pharmaceutical Sciences Building"
+		},
+		{
+			"rooms_fullname": "Pharmaceutical Sciences Building"
+		},
+		{
+			"rooms_fullname": "Pharmaceutical Sciences Building"
+		},
+		{
+			"rooms_fullname": "Ponderosa Commons: Oak House"
+		},
+		{
+			"rooms_fullname": "Ponderosa Commons: Oak House"
+		},
+		{
+			"rooms_fullname": "Ponderosa Commons: Oak House"
+		},
+		{
+			"rooms_fullname": "Ponderosa Commons: Oak House"
+		},
+		{
+			"rooms_fullname": "Ponderosa Commons: Oak House"
+		},
+		{
+			"rooms_fullname": "Ponderosa Commons: Oak House"
+		},
+		{
+			"rooms_fullname": "Ponderosa Commons: Oak House"
+		},
+		{
+			"rooms_fullname": "Ponderosa Commons: Oak House"
+		},
+		{
+			"rooms_fullname": "Robert F. Osborne Centre"
+		},
+		{
+			"rooms_fullname": "Robert F. Osborne Centre"
+		},
+		{
+			"rooms_fullname": "Robert F. Osborne Centre"
+		},
+		{
+			"rooms_fullname": "School of Population and Public Health"
+		},
+		{
+			"rooms_fullname": "School of Population and Public Health"
+		},
+		{
+			"rooms_fullname": "School of Population and Public Health"
+		},
+		{
+			"rooms_fullname": "School of Population and Public Health"
+		},
+		{
+			"rooms_fullname": "School of Population and Public Health"
+		},
+		{
+			"rooms_fullname": "School of Population and Public Health"
+		},
+		{
+			"rooms_fullname": "Student Recreation Centre"
+		},
+		{
+			"rooms_fullname": "Student Recreation Centre"
+		},
+		{
+			"rooms_fullname": "Student Recreation Centre"
+		},
+		{
+			"rooms_fullname": "The Leon and Thea Koerner University Centre"
+		},
+		{
+			"rooms_fullname": "The Leon and Thea Koerner University Centre"
+		},
+		{
+			"rooms_fullname": "The Leon and Thea Koerner University Centre"
+		},
+		{
+			"rooms_fullname": "The Leon and Thea Koerner University Centre"
+		},
+		{
+			"rooms_fullname": "War Memorial Gymnasium"
+		},
+		{
+			"rooms_fullname": "War Memorial Gymnasium"
+		},
+		{
+			"rooms_fullname": "Wesbrook"
+		},
+		{
+			"rooms_fullname": "Wesbrook"
+		},
+		{
+			"rooms_fullname": "West Mall Swing Space"
+		},
+		{
+			"rooms_fullname": "West Mall Swing Space"
+		},
+		{
+			"rooms_fullname": "West Mall Swing Space"
+		},
+		{
+			"rooms_fullname": "West Mall Swing Space"
+		},
+		{
+			"rooms_fullname": "West Mall Swing Space"
+		},
+		{
+			"rooms_fullname": "West Mall Swing Space"
+		},
+		{
+			"rooms_fullname": "West Mall Swing Space"
+		},
+		{
+			"rooms_fullname": "West Mall Swing Space"
+		},
+		{
+			"rooms_fullname": "West Mall Swing Space"
+		},
+		{
+			"rooms_fullname": "West Mall Swing Space"
+		},
+		{
+			"rooms_fullname": "West Mall Swing Space"
+		},
+		{
+			"rooms_fullname": "West Mall Swing Space"
+		},
+		{
+			"rooms_fullname": "West Mall Swing Space"
+		},
+		{
+			"rooms_fullname": "West Mall Swing Space"
+		},
+		{
+			"rooms_fullname": "West Mall Swing Space"
+		},
+		{
+			"rooms_fullname": "West Mall Swing Space"
+		},
+		{
+			"rooms_fullname": "West Mall Swing Space"
+		},
+		{
+			"rooms_fullname": "West Mall Swing Space"
+		},
+		{
+			"rooms_fullname": "West Mall Swing Space"
+		},
+		{
+			"rooms_fullname": "West Mall Swing Space"
+		},
+		{
+			"rooms_fullname": "West Mall Swing Space"
+		},
+		{
+			"rooms_fullname": "West Mall Swing Space"
+		},
+		{
+			"rooms_fullname": "Woodward (Instructional Resources Centre-IRC)"
+		},
+		{
+			"rooms_fullname": "Woodward (Instructional Resources Centre-IRC)"
+		},
+		{
+			"rooms_fullname": "Woodward (Instructional Resources Centre-IRC)"
+		},
+		{
+			"rooms_fullname": "Woodward (Instructional Resources Centre-IRC)"
+		},
+		{
+			"rooms_fullname": "Woodward (Instructional Resources Centre-IRC)"
+		},
+		{
+			"rooms_fullname": "Woodward (Instructional Resources Centre-IRC)"
+		},
+		{
+			"rooms_fullname": "Woodward (Instructional Resources Centre-IRC)"
+		},
+		{
+			"rooms_fullname": "Woodward (Instructional Resources Centre-IRC)"
+		},
+		{
+			"rooms_fullname": "Woodward (Instructional Resources Centre-IRC)"
+		},
+		{
+			"rooms_fullname": "Woodward (Instructional Resources Centre-IRC)"
+		},
+		{
+			"rooms_fullname": "Woodward (Instructional Resources Centre-IRC)"
+		},
+		{
+			"rooms_fullname": "Woodward (Instructional Resources Centre-IRC)"
+		},
+		{
+			"rooms_fullname": "Woodward (Instructional Resources Centre-IRC)"
+		},
+		{
+			"rooms_fullname": "Woodward (Instructional Resources Centre-IRC)"
+		},
+		{
+			"rooms_fullname": "Woodward (Instructional Resources Centre-IRC)"
+		},
+		{
+			"rooms_fullname": "Woodward (Instructional Resources Centre-IRC)"
+		}
+	]
+}
