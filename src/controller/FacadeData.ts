@@ -309,6 +309,42 @@ export class Room implements DatasetRow {
 	}
 
 	public toObject(): Object {
-		throw new Error("Method not implemented.");
+		return {
+			fullname: this.fullname,
+			shortname: this.shortname,
+			number: this.number,
+			name: this.name,
+			address: this.address,
+			lat: this.lat,
+			lon: this.lon,
+			seats: this.seats,
+			type: this.type,
+			furniture: this.furniture,
+			href: this.href,
+		};
+	}
+
+	public static parseObject(obj: any): Room | null {
+		try {
+			if (!obj || typeof obj !== "object") {
+				return null;
+			}
+
+			return new Room(
+				obj.fullname || "",
+				obj.shortname || "",
+				obj.number || "",
+				obj.name || "",
+				obj.address || "",
+				parseFloat(obj.lat) || 0,
+				parseFloat(obj.lon) || 0,
+				parseInt(obj.seats) || 0,
+				obj.type || "",
+				obj.furniture || "",
+				obj.href || ""
+			);
+		} catch {
+			return null;
+		}
 	}
 }
