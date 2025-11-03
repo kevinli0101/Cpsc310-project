@@ -13,6 +13,7 @@ import JSZip = require("jszip");
 import { QueryHelpers } from "./QueryHelpers";
 import { DatasetRow, Section, Room } from "./FacadeData";
 const DATA_DIR = path.resolve("./data");
+type ParseFn = (zip: JSZip) => Promise<DatasetRow[]>;
 
 /**
  * Writes dataset to disk given dataset id, kind and rows to the data folder
@@ -83,24 +84,20 @@ export default class InsightFacade implements IInsightFacade {
 		return keysArray;
 	}
 
-	private async parseRowsByKind(zip: JSZip, kind: InsightDatasetKind): Promise<DatasetRow[]> {
-		const rows: DatasetRow[] = [];
-
-		if (kind === InsightDatasetKind.Sections) {
-			const list: Section[] = await this.parseSectionsFromZip(zip);
-			for (const item of list) {
-				rows.push(item);
-			}
-		} else if (kind === InsightDatasetKind.Rooms) {
-			const listRoom: Room[] = await parseRoomsFromZip(zip);
-			for (const item of listRoom) {
-				rows.push(item);
-			}
-		} else {
-			throw new InsightError("Unsupported dataset kind");
+	private getParser(kind: InsightDatasetKind): ParseFn {
+		switch (kind) {
+			case InsightDatasetKind.Sections:
+				return this.parseSectionsFromZip.bind(this);
+			case InsightDatasetKind.Rooms:
+				return parseRoomsFromZip;
+			default:
+				throw new InsightError("Unsupported dataset kind");
 		}
+	}
 
-		return rows;
+	private async parseRowsByKind(zip: JSZip, kind: InsightDatasetKind): Promise<DatasetRow[]> {
+		const parse = this.getParser(kind);
+		return parse(zip);
 	}
 
 	private async assertNotExistsOnDisk(id: string): Promise<void> {
