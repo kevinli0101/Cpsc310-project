@@ -25,12 +25,11 @@ export async function collectDatasetsFromDisk(seen: Set<string>): Promise<Insigh
 		candidates.push({ id, filePath: path.join(DATA_DIR, ent.name) });
 	}
 
-	const tasks: Array<Promise<InsightDataset | null>> = candidates.map(
-		async (c) => await readDatasetFile(c.filePath, c.id)
-	);
+	const tasks: Array<Promise<InsightDataset | null>> = candidates.map(async (c) => readDatasetFile(c.filePath, c.id));
 
 	const results = await Promise.all(tasks);
 	for (const r of results) if (r) out.push(r);
+	out.sort((a, b) => a.id.localeCompare(b.id));
 	return out;
 }
 
