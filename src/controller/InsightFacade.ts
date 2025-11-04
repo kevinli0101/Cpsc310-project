@@ -76,7 +76,7 @@ export default class InsightFacade implements IInsightFacade {
 		ds.sections = rows;
 		this._datasets.set(id, ds);
 
-		return [...this._datasets.keys()];
+		return Array.from(this._datasets.keys()).sort((a, b) => a.localeCompare(b));
 	}
 
 	public async removeDataset(id: string): Promise<string> {
@@ -103,6 +103,7 @@ export default class InsightFacade implements IInsightFacade {
 		});
 		const fromDisk = await collectDatasetsFromDisk(seen);
 		for (const ds of fromDisk) if (!seen.has(ds.id)) result.push(ds);
+		result.sort((a, b) => a.id.localeCompare(b.id));
 		return result;
 	}
 
