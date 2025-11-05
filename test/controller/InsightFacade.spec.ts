@@ -462,12 +462,10 @@ describe("InsightFacade", function () {
 
 			// Add the datasets to InsightFacade once.
 			// Will *fail* if there is a problem reading ANY dataset.
-			const loadDatasetPromises: Promise<string[]>[] = [
-				facade.addDataset("sections", sections, InsightDatasetKind.Sections),
-			];
 
 			try {
-				await Promise.all(loadDatasetPromises);
+				await facade.addDataset("sections", sections, InsightDatasetKind.Sections);
+				await facade.addDataset("rooms", campusRooms, InsightDatasetKind.Rooms);
 			} catch (err) {
 				throw new Error(`In PerformQuery Before hook, dataset(s) failed to be added. \n${err}`);
 			}
@@ -492,7 +490,7 @@ describe("InsightFacade", function () {
 		// Valid rooms tests
 		it("[valid_rooms/getCountOfRoomsGroupedByFullName.json] room count by name", checkQuery);
 		it("[valid_rooms/getRoomsWithTablesAndMaxSeatsGT300SortedInDescending.json] max seats >300 descending", checkQuery);
-		it("[valid_rooms/noFilterAllRooms.json] all rooms", checkQuery);
+		it("[valid_rooms/noFilterAllRoomsCols.json] all rooms and columns", checkQuery);
 		it("[valid_rooms/sELECTAllWHEREShortname=CHBE.json] all columns for CHBE", checkQuery);
 
 		// Invalid tests

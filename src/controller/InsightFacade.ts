@@ -13,7 +13,7 @@ import JSZip = require("jszip");
 import { QueryHelpers } from "./QueryHelpers";
 import { DatasetRow } from "./FacadeData";
 import { parseSectionsFromZip } from "./parsers/sections";
-import { parseRoomsFromZip } from "./parsers/rooms";
+import { parseRoomsFromZip } from "./parsers/rooms2";
 import { writeDatasetToDisk, collectDatasetsFromDisk, DATA_DIR_PATH } from "./utils/storage";
 
 type ParseFn = (zip: JSZip) => Promise<DatasetRow[]>;
@@ -76,7 +76,7 @@ export default class InsightFacade implements IInsightFacade {
 		ds.sections = rows;
 		this._datasets.set(id, ds);
 
-		return Array.from(this._datasets.keys()).sort((a, b) => a.localeCompare(b));
+		return Array.from(this._datasets.keys());
 	}
 
 	public async removeDataset(id: string): Promise<string> {
@@ -103,7 +103,6 @@ export default class InsightFacade implements IInsightFacade {
 		});
 		const fromDisk = await collectDatasetsFromDisk(seen);
 		for (const ds of fromDisk) if (!seen.has(ds.id)) result.push(ds);
-		result.sort((a, b) => a.id.localeCompare(b.id));
 		return result;
 	}
 
