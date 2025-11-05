@@ -270,10 +270,20 @@ export class QueryHelpers {
 		const arr = results.map((r, i) => ({ r, i }));
 		const cmpAny = (a: any, b: any): number => (a === b ? 0 : a < b ? -1 : 1);
 
-		const k = order;
 		arr.sort((a, b) => {
-			const c = cmpAny(a.r[k], b.r[k]);
-			return c !== 0 ? c : a.i - b.i; // stable sort
+			if (typeof order === "string") {
+				const c = cmpAny(a.r[order], b.r[order]);
+				return c !== 0 ? c : a.i - b.i;
+			} else if (typeof order === "object" && Array.isArray(order.keys)) {
+				const dir = order.dir === "DOWN" ? -1 : 1;
+				for (const key of order.keys) {
+					const c = cmpAny(a.r[key], b.r[key]);
+					if (c !== 0) return dir * c;
+				}
+				return a.i - b.i;
+			} else {
+				throw new Error("Invalid ORDER format");
+			}
 		});
 
 		for (let i = 0; i < results.length; i++) results[i] = arr[i].r;

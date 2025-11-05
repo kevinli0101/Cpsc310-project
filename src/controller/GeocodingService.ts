@@ -14,7 +14,6 @@ export class GeocodingService {
 			throw new Error("http error");
 		}
 
-		const data: any = (await response.json()) as Coords;
-		return data;
+		return (await response.json()) as Coords;
 	}
 }
