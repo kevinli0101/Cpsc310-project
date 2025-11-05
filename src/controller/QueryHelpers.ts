@@ -71,7 +71,7 @@ export class QueryHelpers {
 		}
 
 		// ORDER key must be in COLUMNS
-		if (query.OPTIONS.ORDER) {
+		if (query.OPTIONS.ORDER && !query.TRANSFORMATIONS) {
 			if (!query.OPTIONS.COLUMNS.includes(query.OPTIONS.ORDER)) {
 				throw new InsightError("ORDER key not specified in COLUMNS");
 			}
@@ -139,7 +139,7 @@ export class QueryHelpers {
 		const v = this.getField(row, field, datasetId);
 
 		// Validate numeric fields
-		const numeric = new Set(["avg", "pass", "fail", "audit", "year"]);
+		const numeric = new Set(["avg", "pass", "fail", "audit", "year", "lat", "lon", "seats"]);
 		const fieldName = field.split("_")[1];
 		if (!numeric.has(fieldName)) {
 			throw new InsightError(`${op} can only be used with numeric fields`);
@@ -163,6 +163,8 @@ export class QueryHelpers {
 		return this.matchesIS(v, pattern);
 	}
 
+	// FIXME: refactor switch case, maybe using a map
+	// eslint-disable-next-line @ubccpsc310/descriptive/max-lines-per-function
 	private getField(row: any, qualifiedKey: string, datasetId: string): any {
 		// Map a qualified key (e.g "sections_avg") to the corresponding field in the row
 		const parts = qualifiedKey.split("_");
@@ -191,6 +193,29 @@ export class QueryHelpers {
 				return row.fail;
 			case "audit":
 				return row.audit;
+			// Rooms fields
+			case "fullname":
+				return row.fullname;
+			case "shortname":
+				return row.shortname;
+			case "number":
+				return row.number;
+			case "name":
+				return row.name;
+			case "address":
+				return row.address;
+			case "lat":
+				return row.lat;
+			case "lon":
+				return row.lon;
+			case "seats":
+				return row.seats;
+			case "type":
+				return row.type;
+			case "furniture":
+				return row.furniture;
+			case "href":
+				return row.href;
 			default:
 				return undefined;
 		}
@@ -231,8 +256,11 @@ export class QueryHelpers {
 		// Build a new result object containing only requested columns
 		const output: any = {};
 		for (const col of columns) {
-			if (col.indexOf("_") !== -1) output[col] = this.getField(row, col, datasetId);
-			else output[col] = row[col];
+			if (col in row) {
+				output[col] = row[col];
+			} else if (col.indexOf("_") !== -1) {
+				output[col] = this.getField(row, col, datasetId);
+			} else output[col] = row[col];
 		}
 		return output as InsightResult;
 	}
