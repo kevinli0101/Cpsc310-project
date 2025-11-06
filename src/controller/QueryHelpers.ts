@@ -35,12 +35,9 @@ export class QueryHelpers {
 		const cols: string[] = query.OPTIONS.COLUMNS;
 		const result: InsightResult[] = afterTransform.map((row) => this.getRows(row, cols, datasetId));
 
-		// Apply ORDER if specified (Strategy)
+		// Apply ORDER if specified
 		const order = query.OPTIONS.ORDER;
-		if (order !== undefined) {
-			const sorter = this.makeOrderStrategy(order);
-			sorter(result);
-		}
+		if (order !== undefined) this.applyOrderInPlace(result, order);
 
 		return result;
 	}
@@ -56,7 +53,7 @@ export class QueryHelpers {
 		}
 
 		// Only allow valid keys
-		const allowed = ["WHERE", "OPTIONS"];
+		const allowed = ["WHERE", "OPTIONS", "TRANSFORMATIONS"];
 		for (const k of Object.keys(query)) {
 			if (!allowed.includes(k)) {
 				throw new InsightError("Invalid top-level key: " + k);
@@ -74,7 +71,7 @@ export class QueryHelpers {
 		}
 
 		// ORDER key must be in COLUMNS
-		if (query.OPTIONS.ORDER) {
+		if (query.OPTIONS.ORDER && !query.TRANSFORMATIONS) {
 			if (!query.OPTIONS.COLUMNS.includes(query.OPTIONS.ORDER)) {
 				throw new InsightError("ORDER key not specified in COLUMNS");
 			}
@@ -142,7 +139,7 @@ export class QueryHelpers {
 		const v = this.getField(row, field, datasetId);
 
 		// Validate numeric fields
-		const numeric = new Set(["avg", "pass", "fail", "audit", "year"]);
+		const numeric = new Set(["avg", "pass", "fail", "audit", "year", "lat", "lon", "seats"]);
 		const fieldName = field.split("_")[1];
 		if (!numeric.has(fieldName)) {
 			throw new InsightError(`${op} can only be used with numeric fields`);
@@ -166,37 +163,47 @@ export class QueryHelpers {
 		return this.matchesIS(v, pattern);
 	}
 
+	private static readonly FIELD_MAP: Record<string, string> = {
+		// Sections
+		dept: "dept",
+		id: "id",
+		title: "title",
+		instructor: "instructor",
+		uuid: "uuid",
+		year: "year",
+		avg: "avg",
+		pass: "pass",
+		fail: "fail",
+		audit: "audit",
+		// Rooms
+		fullname: "fullname",
+		shortname: "shortname",
+		number: "number",
+		name: "name",
+		address: "address",
+		lat: "lat",
+		lon: "lon",
+		seats: "seats",
+		type: "type",
+		furniture: "furniture",
+		href: "href",
+	};
+
 	private getField(row: any, qualifiedKey: string, datasetId: string): any {
-		// Map a qualified key (e.g "sections_avg") to the corresponding field in the row
 		const parts = qualifiedKey.split("_");
 		if (parts.length !== 2 || parts[0] !== datasetId) {
 			throw new InsightError("Invalid key: " + qualifiedKey);
 		}
 		const f = parts[1];
-		switch (f) {
-			case "dept":
-				return row.dept;
-			case "id":
-				return row.id;
-			case "title":
-				return row.title;
-			case "instructor":
-				return row.instructor;
-			case "uuid":
-				return row.uuid;
-			case "year":
-				return row.year;
-			case "avg":
-				return row.avg;
-			case "pass":
-				return row.pass;
-			case "fail":
-				return row.fail;
-			case "audit":
-				return row.audit;
-			default:
-				return undefined;
+
+		let val = Object.prototype.hasOwnProperty.call(QueryHelpers.FIELD_MAP, f)
+			? (row as any)[QueryHelpers.FIELD_MAP[f]]
+			: undefined;
+
+		if (val === undefined && Object.prototype.hasOwnProperty.call(row, qualifiedKey)) {
+			val = (row as any)[qualifiedKey];
 		}
+		return val;
 	}
 
 	private matchesIS(value: string, pattern: string): boolean {
@@ -234,43 +241,37 @@ export class QueryHelpers {
 		// Build a new result object containing only requested columns
 		const output: any = {};
 		for (const col of columns) {
-			if (col.indexOf("_") !== -1) output[col] = this.getField(row, col, datasetId);
-			else output[col] = row[col];
+			if (col in row) {
+				output[col] = row[col];
+			} else if (col.indexOf("_") !== -1) {
+				output[col] = this.getField(row, col, datasetId);
+			} else output[col] = row[col];
 		}
 		return output as InsightResult;
 	}
 
-	// Strategy Helpers for Sort
+	private applyOrderInPlace(results: InsightResult[], order: any): void {
+		// Written by AI: START
+		const arr = results.map((r, i) => ({ r, i }));
+		const cmpAny = (a: any, b: any): number => (a === b ? 0 : a < b ? -1 : 1);
 
-	private cmp(a: any, b: any): number {
-		return a === b ? 0 : a < b ? -1 : 1;
-	}
+		arr.sort((a, b) => {
+			if (typeof order === "string") {
+				const c = cmpAny(a.r[order], b.r[order]);
+				return c !== 0 ? c : a.i - b.i;
+			} else if (typeof order === "object" && Array.isArray(order.keys)) {
+				const dir = order.dir === "DOWN" ? -1 : 1;
+				for (const key of order.keys) {
+					const c = cmpAny(a.r[key], b.r[key]);
+					if (c !== 0) return dir * c;
+				}
+				return a.i - b.i;
+			} else {
+				throw new Error("Invalid ORDER format");
+			}
+		});
 
-	// Factory that returns a sorting strategy (function) based on ORDER
-	// Strategy type: (results: InsightResult[]) => void
-	private makeOrderStrategy(order: any): (results: InsightResult[]) => void {
-		// No ORDER → no-op strategy
-		if (order === undefined || order === null) {
-			return () => {
-				/* noop */
-			};
-		}
-
-		// Single-key ascending (current behavior)
-		if (typeof order === "string") {
-			const key = order;
-			return (results: InsightResult[]) => {
-				const arr = results.map((r, i) => ({ r, i }));
-				arr.sort((a, b) => {
-					const c = this.cmp(a.r[key], b.r[key]);
-					return c !== 0 ? c : a.i - b.i; // stable tie-break
-				});
-				for (let i = 0; i < results.length; i++) results[i] = arr[i].r;
-			};
-		}
-		// Unknown ORDER shape → no-op (or throw InsightError if your spec requires)
-		return () => {
-			/* noop */
-		};
+		for (let i = 0; i < results.length; i++) results[i] = arr[i].r;
+		// Written by AI: END
 	}
 }

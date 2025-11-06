@@ -462,12 +462,10 @@ describe("InsightFacade", function () {
 
 			// Add the datasets to InsightFacade once.
 			// Will *fail* if there is a problem reading ANY dataset.
-			const loadDatasetPromises: Promise<string[]>[] = [
-				facade.addDataset("sections", sections, InsightDatasetKind.Sections),
-			];
 
 			try {
-				await Promise.all(loadDatasetPromises);
+				await facade.addDataset("sections", sections, InsightDatasetKind.Sections);
+				await facade.addDataset("rooms", campusRooms, InsightDatasetKind.Rooms);
 			} catch (err) {
 				throw new Error(`In PerformQuery Before hook, dataset(s) failed to be added. \n${err}`);
 			}
@@ -478,22 +476,22 @@ describe("InsightFacade", function () {
 		});
 
 		// Valid sections tests
-		it("[valid/simple.json] SELECT dept, avg WHERE avg > 97", checkQuery);
-		it("[valid/complex.json] SELECT title, avg, pass, instructor, complex", checkQuery);
-		it("[valid/valid_wildcard_end.json] dept WHERE dept = *sc AND avg WHERE avg > 95", checkQuery);
-		it("[valid/valid_wildcard_start.json] dept WHERE depth = c* AND avg WHERE avg > 97", checkQuery);
-		it("[valid/valid_full_or.json] Query testing 3 obj in OR and NOT OR", checkQuery);
-		it("[valid/all_columns.json] SELECT all WHERE dept = cpsc AND year !< 2015 AND audit != 0", checkQuery);
-		it("[valid/empty_result_gt_year.json] SELECT all WHERE avg > 200", checkQuery);
-		it("[valid/empty_result_gt_year.json] SELECT all WHERE avg > 200", checkQuery);
-		it("[valid/validListOverall.json] list overall", checkQuery);
-		it("[valid/getAverageOfCpscSectionsGroupedByTitle.json] avg cpsc group by title", checkQuery);
+		it("[valid_sections/simple.json] SELECT dept, avg WHERE avg > 97", checkQuery);
+		it("[valid_sections/complex.json] SELECT title, avg, pass, instructor, complex", checkQuery);
+		it("[valid_sections/valid_wildcard_end.json] dept WHERE dept = *sc AND avg WHERE avg > 95", checkQuery);
+		it("[valid_sections/valid_wildcard_start.json] dept WHERE depth = c* AND avg WHERE avg > 97", checkQuery);
+		it("[valid_sections/valid_full_or.json] Query testing 3 obj in OR and NOT OR", checkQuery);
+		it("[valid_sections/all_columns.json] SELECT all WHERE dept = cpsc AND year !< 2015 AND audit != 0", checkQuery);
+		it("[valid_sections/empty_result_gt_year.json] SELECT all WHERE avg > 200", checkQuery);
+		it("[valid_sections/empty_result_gt_year.json] SELECT all WHERE avg > 200", checkQuery);
+		it("[valid_sections/validListOverall.json] list overall", checkQuery);
+		it("[valid_sections/getAverageOfCpscSectionsGroupedByTitle.json] avg cpsc group by title", checkQuery);
 
 		// Valid rooms tests
-		it("[valid/getCountOfRoomsGroupedByFullName.json] room count by name", checkQuery);
-		it("[valid/getRoomsWithTablesAndMaxSeatsGT300SortedInDescending.json] max seats >300 descending", checkQuery);
-		it("[valid/noFilterAllRooms.json] all rooms", checkQuery);
-		it("[valid/sELECTAllWHEREShortname=CHBE.json] all columns for CHBE", checkQuery);
+		it("[valid_rooms/getCountOfRoomsGroupedByFullName.json] room count by name", checkQuery);
+		it("[valid_rooms/getRoomsWithTablesAndMaxSeatsGT300SortedInDescending.json] max seats >300 descending", checkQuery);
+		it("[valid_rooms/noFilterAllRoomsCols.json] all rooms and columns", checkQuery);
+		it("[valid_rooms/sELECTAllWHEREShortname=CHBE.json] all columns for CHBE", checkQuery);
 
 		// Invalid tests
 		// structural
