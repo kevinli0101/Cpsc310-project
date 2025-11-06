@@ -163,62 +163,47 @@ export class QueryHelpers {
 		return this.matchesIS(v, pattern);
 	}
 
-	// FIXME: refactor switch case, maybe using a map
-	// eslint-disable-next-line @ubccpsc310/descriptive/max-lines-per-function
+	private static readonly FIELD_MAP: Record<string, string> = {
+		// Sections
+		dept: "dept",
+		id: "id",
+		title: "title",
+		instructor: "instructor",
+		uuid: "uuid",
+		year: "year",
+		avg: "avg",
+		pass: "pass",
+		fail: "fail",
+		audit: "audit",
+		// Rooms
+		fullname: "fullname",
+		shortname: "shortname",
+		number: "number",
+		name: "name",
+		address: "address",
+		lat: "lat",
+		lon: "lon",
+		seats: "seats",
+		type: "type",
+		furniture: "furniture",
+		href: "href",
+	};
+
 	private getField(row: any, qualifiedKey: string, datasetId: string): any {
-		// Map a qualified key (e.g "sections_avg") to the corresponding field in the row
 		const parts = qualifiedKey.split("_");
 		if (parts.length !== 2 || parts[0] !== datasetId) {
 			throw new InsightError("Invalid key: " + qualifiedKey);
 		}
 		const f = parts[1];
-		switch (f) {
-			case "dept":
-				return row.dept;
-			case "id":
-				return row.id;
-			case "title":
-				return row.title;
-			case "instructor":
-				return row.instructor;
-			case "uuid":
-				return row.uuid;
-			case "year":
-				return row.year;
-			case "avg":
-				return row.avg;
-			case "pass":
-				return row.pass;
-			case "fail":
-				return row.fail;
-			case "audit":
-				return row.audit;
-			// Rooms fields
-			case "fullname":
-				return row.fullname;
-			case "shortname":
-				return row.shortname;
-			case "number":
-				return row.number;
-			case "name":
-				return row.name;
-			case "address":
-				return row.address;
-			case "lat":
-				return row.lat;
-			case "lon":
-				return row.lon;
-			case "seats":
-				return row.seats;
-			case "type":
-				return row.type;
-			case "furniture":
-				return row.furniture;
-			case "href":
-				return row.href;
-			default:
-				return undefined;
+
+		let val = Object.prototype.hasOwnProperty.call(QueryHelpers.FIELD_MAP, f)
+			? (row as any)[QueryHelpers.FIELD_MAP[f]]
+			: undefined;
+
+		if (val === undefined && Object.prototype.hasOwnProperty.call(row, qualifiedKey)) {
+			val = (row as any)[qualifiedKey];
 		}
+		return val;
 	}
 
 	private matchesIS(value: string, pattern: string): boolean {
