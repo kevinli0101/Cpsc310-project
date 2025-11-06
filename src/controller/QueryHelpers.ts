@@ -19,32 +19,26 @@ export class QueryHelpers {
 		const ds = this.datasets.get(datasetId);
 		if (!ds) throw new InsightError("Dataset not loaded: " + datasetId);
 
-		// Use dataset’s section array as our working data
-		let rows: any[] = [];
-		if (ds?.sections) {
-			rows = ds.sections;
-		}
-
-		// Apply WHERE filter
+		const rows: any[] = Array.isArray(ds.sections) ? (ds.sections as any[]) : [];
 		const filtered = rows.filter((row) => this.evalWhere(query.WHERE, row, datasetId));
-		if (filtered.length > this.MAX_ROW_SIZE) throw new ResultTooLargeError("Query has too many results (>5000");
-
 		const afterTransform = runTransformations(query, filtered, datasetId);
 
 		// Keep only the requested columns
 		const cols: string[] = query.OPTIONS.COLUMNS;
 		const result: InsightResult[] = afterTransform.map((row) => this.getRows(row, cols, datasetId));
 
+		if (result.length > this.MAX_ROW_SIZE) {
+			throw new ResultTooLargeError("Query has too many results (>5000)");
+		}
+
 		// Apply ORDER if specified
 		const order = query.OPTIONS.ORDER;
-		if (order !== undefined) this.applyOrderInPlace(result, order);
+		if (order !== undefined) this.applyOrderInPlace(result, order, cols);
 
 		return result;
 	}
 
 	private verifyQuery(query: any): void {
-		// Helper to verify query structure
-		// Validate that query is an object with WHERE and OPTIONS
 		if (typeof query !== "object" || query === null) throw new InsightError("Query must be an object");
 		if (!query.WHERE) throw new InsightError("Query is missing WHERE");
 		if (!query.OPTIONS) throw new InsightError("Query is missing OPTIONS");
@@ -52,28 +46,34 @@ export class QueryHelpers {
 			throw new InsightError("COLUMNS must be a non-empty array");
 		}
 
-		// Only allow valid keys
+		// Top-level keys
 		const allowed = ["WHERE", "OPTIONS", "TRANSFORMATIONS"];
 		for (const k of Object.keys(query)) {
-			if (!allowed.includes(k)) {
-				throw new InsightError("Invalid top-level key: " + k);
-			}
+			if (!allowed.includes(k)) throw new InsightError("Invalid top-level key: " + k);
 		}
 
-		// OPTIONS must only contain COLUMNS or ORDER
+		// OPTIONS keys
 		const allowedOptions = ["COLUMNS", "ORDER"];
-		if (query.OPTIONS) {
-			for (const k of Object.keys(query.OPTIONS)) {
-				if (!allowedOptions.includes(k)) {
-					throw new InsightError("Invalid OPTIONS key: " + k);
-				}
-			}
+		for (const k of Object.keys(query.OPTIONS)) {
+			if (!allowedOptions.includes(k)) throw new InsightError("Invalid OPTIONS key: " + k);
 		}
 
-		// ORDER key must be in COLUMNS
-		if (query.OPTIONS.ORDER && !query.TRANSFORMATIONS) {
-			if (!query.OPTIONS.COLUMNS.includes(query.OPTIONS.ORDER)) {
-				throw new InsightError("ORDER key not specified in COLUMNS");
+		if (query.OPTIONS.ORDER !== undefined) {
+			const order = query.OPTIONS.ORDER;
+			const cols: string[] = query.OPTIONS.COLUMNS;
+
+			if (typeof order === "string") {
+				if (!cols.includes(order)) throw new InsightError("ORDER key not specified in COLUMNS");
+			} else {
+				if (typeof order !== "object" || order === null || Array.isArray(order)) {
+					throw new InsightError("ORDER must be string or object");
+				}
+				const { dir, keys } = order;
+				if (dir !== "UP" && dir !== "DOWN") throw new InsightError("ORDER.dir must be 'UP' or 'DOWN'");
+				if (!Array.isArray(keys) || keys.length === 0) throw new InsightError("ORDER.keys must be non-empty array");
+				for (const k of keys) {
+					if (!cols.includes(k)) throw new InsightError(`ORDER key '${k}' not specified in COLUMNS`);
+				}
 			}
 		}
 	}
@@ -138,7 +138,7 @@ export class QueryHelpers {
 		const value = cmp[field];
 		const v = this.getField(row, field, datasetId);
 
-		// Validate numeric fields
+		// Validate numeric fields (sections + rooms)
 		const numeric = new Set(["avg", "pass", "fail", "audit", "year", "lat", "lon", "seats"]);
 		const fieldName = field.split("_")[1];
 		if (!numeric.has(fieldName)) {
@@ -190,6 +190,7 @@ export class QueryHelpers {
 	};
 
 	private getField(row: any, qualifiedKey: string, datasetId: string): any {
+		// Map a qualified key (e.g., "sections_avg" / "rooms_fullname") to the row
 		const parts = qualifiedKey.split("_");
 		if (parts.length !== 2 || parts[0] !== datasetId) {
 			throw new InsightError("Invalid key: " + qualifiedKey);
@@ -200,6 +201,7 @@ export class QueryHelpers {
 			? (row as any)[QueryHelpers.FIELD_MAP[f]]
 			: undefined;
 
+		// If the row already carries the fully-qualified key (e.g., after GROUP/APPLY), use it.
 		if (val === undefined && Object.prototype.hasOwnProperty.call(row, qualifiedKey)) {
 			val = (row as any)[qualifiedKey];
 		}
@@ -212,7 +214,6 @@ export class QueryHelpers {
 
 		if (pattern.includes("*")) {
 			if (!/^\*?[^*]+\*?$/.test(pattern)) {
-				// AI generated
 				throw new InsightError("Invalid wildcard use in query");
 			}
 		}
@@ -222,13 +223,8 @@ export class QueryHelpers {
 		let startIndex = 0;
 		let endIndex = pattern.length;
 
-		if (starts) {
-			startIndex = 1;
-		}
-
-		if (ends) {
-			endIndex = pattern.length - 1;
-		}
+		if (starts) startIndex = 1;
+		if (ends) endIndex = pattern.length - 1;
 
 		const core = pattern.substring(startIndex, endIndex);
 		if (starts && ends) return value.indexOf(core) !== -1;
@@ -238,40 +234,55 @@ export class QueryHelpers {
 	}
 
 	private getRows(row: any, columns: string[], datasetId: string): InsightResult {
-		// Build a new result object containing only requested columns
-		const output: any = {};
-		for (const col of columns) {
-			if (col in row) {
-				output[col] = row[col];
-			} else if (col.indexOf("_") !== -1) {
-				output[col] = this.getField(row, col, datasetId);
-			} else output[col] = row[col];
+		const out: any = {};
+		for (const c of columns) {
+			// If transformed row already has the fully-qualified key or applykey, use it directly.
+			if (Object.prototype.hasOwnProperty.call(row, c)) {
+				out[c] = row[c];
+				continue;
+			}
+			// Otherwise, resolve qualified dataset keys from the base row.
+			const underscore = c.indexOf("_");
+			if (underscore !== -1) {
+				out[c] = this.getField(row, c, datasetId);
+			} else {
+				out[c] = row[c];
+			}
 		}
-		return output as InsightResult;
+		return out as InsightResult;
 	}
 
-	private applyOrderInPlace(results: InsightResult[], order: any): void {
-		// Written by AI: START
-		const arr = results.map((r, i) => ({ r, i }));
-		const cmpAny = (a: any, b: any): number => (a === b ? 0 : a < b ? -1 : 1);
+	private applyOrderInPlace(results: InsightResult[], order: any, columns: string[]): void {
+		const cmp = (a: any, b: any): number => (a === b ? 0 : a < b ? -1 : 1);
 
-		arr.sort((a, b) => {
-			if (typeof order === "string") {
-				const c = cmpAny(a.r[order], b.r[order]);
+		if (typeof order === "string") {
+			if (!columns.includes(order)) throw new InsightError(`ORDER key '${order}' not in COLUMNS`);
+			const arr = results.map((r, i) => ({ r, i }));
+			arr.sort((a, b) => {
+				const c = cmp(a.r[order], b.r[order]);
 				return c !== 0 ? c : a.i - b.i;
-			} else if (typeof order === "object" && Array.isArray(order.keys)) {
-				const dir = order.dir === "DOWN" ? -1 : 1;
-				for (const key of order.keys) {
-					const c = cmpAny(a.r[key], b.r[key]);
-					if (c !== 0) return dir * c;
-				}
-				return a.i - b.i;
-			} else {
-				throw new Error("Invalid ORDER format");
-			}
-		});
+			});
+			for (let i = 0; i < results.length; i++) results[i] = arr[i].r;
+			return;
+		}
 
+		if (typeof order !== "object" || order === null || Array.isArray(order)) {
+			throw new InsightError("ORDER must be string or object");
+		}
+		const { dir, keys } = order;
+		if (dir !== "UP" && dir !== "DOWN") throw new InsightError("ORDER.dir must be 'UP' or 'DOWN'");
+		if (!Array.isArray(keys) || keys.length === 0) throw new InsightError("ORDER.keys must be non-empty array");
+		for (const k of keys) if (!columns.includes(k)) throw new InsightError(`ORDER key '${k}' not in COLUMNS`);
+
+		const sign = dir === "DOWN" ? -1 : 1;
+		const arr = results.map((r, i) => ({ r, i }));
+		arr.sort((a, b) => {
+			for (const k of keys) {
+				const c = cmp(a.r[k], b.r[k]);
+				if (c !== 0) return sign * c;
+			}
+			return a.i - b.i;
+		});
 		for (let i = 0; i < results.length; i++) results[i] = arr[i].r;
-		// Written by AI: END
 	}
 }
