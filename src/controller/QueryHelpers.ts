@@ -79,15 +79,60 @@ export class QueryHelpers {
 	}
 
 	private extractDatasetId(q: any): string {
-		// Try to detect dataset id from COLUMNS first
-		let cols: any[] = [];
-		if (q.OPTIONS && Array.isArray(q.OPTIONS.COLUMNS)) {
-			cols = q.OPTIONS.COLUMNS;
-		}
+		const pickId = (k: string): string | undefined => {
+			const i = k.indexOf("_");
+			return i > 0 ? k.slice(0, i) : undefined;
+		};
+
+		// 1) Try COLUMNS (may include id_field or only applykeys)
+		const cols: any[] = Array.isArray(q?.OPTIONS?.COLUMNS) ? q.OPTIONS.COLUMNS : [];
 		for (const c of cols) {
-			if (c.includes("_")) return c.split("_", 1)[0];
+			const id = pickId(c);
+			if (id) return id;
 		}
+
+		// 2) Try TRANSFORMATIONS.GROUP (always uses qualified keys)
+		const group: any[] = Array.isArray(q?.TRANSFORMATIONS?.GROUP) ? q.TRANSFORMATIONS.GROUP : [];
+		for (const g of group) {
+			const id = pickId(g);
+			if (id) return id;
+		}
+
+		// 3) Try WHERE (walk the filter tree)
+		const fromWhere = this.findInWhere(q?.WHERE, pickId);
+		if (fromWhere) return fromWhere;
+
 		throw new InsightError("Cannot infer dataset id");
+	}
+
+	private findInWhere(node: any, pickId: (k: string) => string | undefined): string | undefined {
+		if (!node || typeof node !== "object") return undefined;
+		const keys = Object.keys(node);
+		if (keys.length !== 1) return undefined;
+		const op = keys[0];
+
+		if (op === "AND" || op === "OR") {
+			const arr = node[op];
+			if (!Array.isArray(arr)) return undefined;
+			for (const sub of arr) {
+				const got = this.findInWhere(sub, pickId);
+				if (got) return got;
+			}
+			return undefined;
+		}
+
+		if (op === "NOT") {
+			return this.findInWhere(node.NOT, pickId);
+		}
+
+		if (op === "LT" || op === "GT" || op === "EQ" || op === "IS") {
+			const cmp = node[op];
+			if (cmp && typeof cmp === "object") {
+				const k = Object.keys(cmp)[0];
+				return pickId(k);
+			}
+		}
+		return undefined;
 	}
 
 	private evalWhere(node: any, row: any, datasetId: string): boolean {
@@ -236,14 +281,13 @@ export class QueryHelpers {
 	private getRows(row: any, columns: string[], datasetId: string): InsightResult {
 		const out: any = {};
 		for (const c of columns) {
-			// If transformed row already has the fully-qualified key or applykey, use it directly.
+			// If transformed row already has the exact key (GROUP key or applykey), use it directly.
 			if (Object.prototype.hasOwnProperty.call(row, c)) {
 				out[c] = row[c];
 				continue;
 			}
-			// Otherwise, resolve qualified dataset keys from the base row.
-			const underscore = c.indexOf("_");
-			if (underscore !== -1) {
+			// Otherwise resolve qualified dataset keys from the base row.
+			if (c.includes("_")) {
 				out[c] = this.getField(row, c, datasetId);
 			} else {
 				out[c] = row[c];
