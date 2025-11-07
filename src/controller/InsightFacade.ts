@@ -13,7 +13,7 @@ import JSZip = require("jszip");
 import { QueryHelpers } from "./QueryHelpers";
 import { DatasetRow } from "./FacadeData";
 import { parseSectionsFromZip } from "./parsers/sections";
-import { parseRoomsFromZip } from "./parsers/rooms2";
+import { parseRoomsFromZip } from "./parsers/rooms";
 import { writeDatasetToDisk, collectDatasetsFromDisk, DATA_DIR_PATH } from "./utils/storage";
 
 type ParseFn = (zip: JSZip) => Promise<DatasetRow[]>;
