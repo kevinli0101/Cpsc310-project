@@ -1,191 +1,184 @@
-// import JSZip = require("jszip");
-// import { Room } from "../FacadeData";
-// import { GeocodingService } from "../GeocodingService";
-// import { parse5, isTag, getAttr, textContent, findAll, norm, pickText, P5Node } from "../utils/html";
-// type Page = { key: string; html: string; short: string };
-// type BuildingMeta = { fullname: string; shortname: string; address: string; href: string };
-// type MetaPage = Page & BuildingMeta;
-// type LatLon = { lat: number; lon: number };
-//
-// function getRoomPageKeys(files: string[]): string[] {
-// 	const building = files.filter((k) => /(^|\/)campus\/discover\/buildings-and-classrooms\/[^/]+\.htm$/i.test(k));
-// 	return building.length > 0 ? building : files.filter((k) => /\.htm$/i.test(k));
-// }
-//
-// function detectRoomsTable(
-// 	table: P5Node
-// ): { idxNumber: number; idxSeats: number; idxFurniture: number; idxType: number } | null {
-// 	const thead = findAll(table, (n) => isTag(n, "thead"))[0];
-// 	let headerRow: P5Node | undefined = thead ? findAll(thead, (n) => isTag(n, "tr"))[0] : undefined;
-// 	if (!headerRow) headerRow = findAll(table, (n) => isTag(n, "tr"))[0];
-// 	if (!headerRow) return null;
-//
-// 	const headers = findAll(headerRow, (n) => isTag(n, "th") || isTag(n, "td"));
-// 	const labels = headers.map((h) => norm(pickText(h)).toLowerCase());
-// 	const idxNumber = labels.findIndex((t) => /(^|[\s-])(room|room number|number)([\s-]|$)/.test(t));
-// 	const idxSeats = labels.findIndex((t) => /(seats?|capacity)/.test(t));
-// 	const idxFurniture = labels.findIndex((t) => /(furniture)/.test(t));
-// 	const idxType = labels.findIndex((t) => /(type|room type)/.test(t));
-// 	if (idxNumber === -1 || idxSeats === -1) return null;
-// 	return { idxNumber, idxSeats, idxFurniture, idxType };
-// }
-//
-// export function extractBuildingMeta(doc: any, short: string, href: string): BuildingMeta {
-// 	const h1 = findAll(doc, (n) => isTag(n, "h1"))[0];
-// 	const fullname = norm(pickText(h1)) || short;
-//
-// 	const addrNode =
-// 		findAll(doc, (n) => {
-// 			const cls = (getAttr(n, "class") || "").toLowerCase();
-// 			return /(building.*address|field.*building.*address|views.*building.*address)/.test(cls);
-// 		})[0] || findAll(doc, (n) => /^address[:\s]*/i.test(norm(pickText(n)))).find(Boolean);
-//
-// 	const address = addrNode ? norm(pickText(addrNode)).replace(/^address[:\s]*/i, "") : "";
-//
-// 	return { fullname, shortname: short, address, href };
-// }
-//
-// function selectRoomsTable(doc: any): { table: P5Node; info: NonNullable<ReturnType<typeof detectRoomsTable>> } | null {
-// 	const tables = findAll(doc, (n) => isTag(n, "table"));
-// 	for (const t of tables) {
-// 		const info = detectRoomsTable(t);
-// 		if (info) {
-// 			return { table: t, info };
-// 		}
-// 	}
-// 	return null;
-// }
-//
-// function getCells(tr: P5Node): P5Node[] {
-// 	return findAll(tr, (n) => isTag(n, "td"));
-// }
-//
-// function cellGetter(tds: P5Node[]) {
-// 	return (idx: number): P5Node | undefined => (idx >= 0 && idx < tds.length ? (tds[idx] as P5Node) : undefined);
-// }
-//
-// function extractNumberAndHref(
-// 	tdNum: P5Node | undefined,
-// 	fallbackHref: string
-// ): { number: string; href: string } | null {
-// 	if (!tdNum) return null;
-// 	const a = findAll(tdNum, (n) => isTag(n, "a"))[0];
-// 	const number = norm(a ? textContent(a) : pickText(tdNum));
-// 	if (!number) return null;
-// 	const href = norm(a ? getAttr(a, "href") || "" : fallbackHref);
-// 	return { number, href };
-// }
-//
-// function parseSeatsFurType(
-// 	tdSeats?: P5Node,
-// 	tdFur?: P5Node,
-// 	tdTyp?: P5Node
-// ): { seats: number; furniture: string; type: string } {
-// 	const seatsVal = parseInt(norm(pickText(tdSeats)), 10);
-// 	return {
-// 		seats: Number.isFinite(seatsVal) ? seatsVal : 0,
-// 		furniture: norm(pickText(tdFur)),
-// 		type: norm(pickText(tdTyp)),
-// 	};
-// }
-//
-// function rowToRoom(
-// 	tr: P5Node,
-// 	info: NonNullable<ReturnType<typeof detectRoomsTable>>,
-// 	meta: { fullname: string; shortname: string; address: string; href: string },
-// 	coordinates: { lat: number; lon: number }
-// ): Room | null {
-// 	const tds = getCells(tr);
-// 	if (tds.length === 0) return null;
-//
-// 	const get = cellGetter(tds);
-// 	const numHref = extractNumberAndHref(get(info.idxNumber), meta.href);
-// 	if (!numHref) return null;
-//
-// 	const { seats, furniture, type } = parseSeatsFurType(
-// 		get(info.idxSeats),
-// 		info.idxFurniture >= 0 ? get(info.idxFurniture) : undefined,
-// 		info.idxType >= 0 ? get(info.idxType) : undefined
-// 	);
-//
-// 	const name = `${meta.shortname}_${numHref.number}`;
-// 	return new Room(
-// 		meta.fullname,
-// 		meta.shortname,
-// 		numHref.number,
-// 		name,
-// 		meta.address,
-// 		coordinates.lat,
-// 		coordinates.lon,
-// 		seats,
-// 		type,
-// 		furniture,
-// 		numHref.href
-// 	);
-// }
-//
-// function parseRoomsFromBuildingHtml(
-// 	html: string,
-// 	meta: { fullname: string; shortname: string; address: string; href: string },
-// 	coordinates: { lat: number; lon: number }
-// ): Room[] {
-// 	const doc = parse5.parse(html) as any;
-// 	const picked = selectRoomsTable(doc);
-// 	if (!picked) return [];
-// 	const { table, info } = picked;
-//
-// 	const body = findAll(table, (n) => isTag(n, "tbody"))[0] || table;
-// 	const rows = findAll(body, (n) => isTag(n, "tr"));
-//
-// 	const out: Room[] = [];
-// 	for (const tr of rows) {
-// 		const r = rowToRoom(tr, info, meta, coordinates);
-// 		if (r) out.push(r);
-// 	}
-// 	return out;
-// }
-//
-// async function loadRoomPages(zip: JSZip, keys: string[]): Promise<Array<{ key: string; html: string; short: string }>> {
-// 	const tasks = keys.map(async (key) => {
-// 		const f = zip.file(key);
-// 		if (!f) return null;
-// 		const html = await f.async("string");
-// 		const fileName = key.split("/").pop() || "";
-// 		const short = fileName.replace(/\.html?$/i, "").toUpperCase();
-// 		return { key, html, short };
-// 	});
-// 	return (await Promise.all(tasks)).filter(Boolean) as Array<{ key: string; html: string; short: string }>;
-// }
-//
-// export async function parseRoomsFromZip(zip: JSZip): Promise<Room[]> {
-// 	const files = Object.keys(zip.files);
-// 	const keys = getRoomPageKeys(files);
-//
-// 	const pages: Page[] = await loadRoomPages(zip, keys);
-//
-// 	const metas: MetaPage[] = pages.map((p: Page) => {
-// 		const doc = parse5.parse(p.html) as any;
-// 		const meta = extractBuildingMeta(doc, p.short, p.key);
-// 		return { ...p, ...meta };
-// 	});
-//
-// 	const addrSet = new Set<string>();
-// 	metas.forEach((meta) => {
-// 		if (meta.address) addrSet.add(meta.address);
-// 	});
-//
-// 	const geoCache = new Map<string, Promise<LatLon>>();
-// 	addrSet.forEach((addr) => geoCache.set(addr, GeocodingService.getCoordinates(addr)));
-//
-// 	const roomTasks: Array<Promise<Room[]>> = metas.map(async (meta: MetaPage) => {
-// 		let coords: LatLon = { lat: 0, lon: 0 };
-// 		if (meta.address) {
-// 			const p = geoCache.get(meta.address);
-// 			if (p) coords = await p;
-// 		}
-// 		return parseRoomsFromBuildingHtml(meta.html, meta, coords);
-// 	});
-//
-// 	const chunks = await Promise.all(roomTasks);
-// 	return chunks.flat();
-// }
+import JSZip = require("jszip");
+import * as parse5 from "parse5";
+import { Room } from "../FacadeData";
+import { GeocodingService } from "../GeocodingService";
+import { isTag, findAll, textContent } from "../utils/html";
+import { InsightError } from "../IInsightFacade";
+
+type BuildingIndexDetails = { fullname: string; shortname: string; address: string; filehref: string };
+type BuildingRoomDetails = { number: string; seats: number; furniture: string; type: string; href: string };
+type BuildingGeoDetails = { lat: number; lon: number };
+
+/**
+ * Parse the entire rooms dataset from a zip.
+ */
+export async function parseRoomsFromZip(zip: JSZip): Promise<Room[]> {
+	const files = Object.keys(zip.files);
+	const indexFile = files.find((f) => /index\.htm$/i.test(f)); // FIXME: use endswith?
+	if (!indexFile) throw new InsightError("No index file found.");
+
+	const indexHtml = await zip.file(indexFile)!.async("string");
+	const buildingIndexMap = parseIndexHtml(indexHtml);
+	const buildingRoomsMap = await parseRoomPages(zip, buildingIndexMap);
+
+	const addrSet = new Set<string>();
+	for (const item of Object.values(buildingIndexMap)) {
+		addrSet.add(item.address);
+	}
+	const buildingGeoCache = new Map<string, BuildingGeoDetails>();
+	const promises = Array.from(addrSet).map(async (addr) => {
+		try {
+			const coords = await GeocodingService.getCoordinates(addr);
+			buildingGeoCache.set(addr, coords);
+		} catch {
+			buildingGeoCache.set(addr, { lat: 0, lon: 0 });
+		}
+	});
+	await Promise.all(promises);
+
+	return makeRooms(buildingRoomsMap, buildingIndexMap, buildingGeoCache);
+}
+
+function makeRooms(buildingRoomsMap: any, buildingIndexMap: any, buildingGeoCache: any): Room[] {
+	const rooms: Room[] = [];
+
+	for (const { shortname, details } of buildingRoomsMap) {
+		const building = buildingIndexMap[shortname];
+		if (!building) continue;
+
+		const geo = buildingGeoCache.get(building.address);
+		if (!geo) continue;
+
+		for (const d of details) {
+			const name: string = building.shortname + "_" + d.number;
+			rooms.push(
+				new Room(
+					building.fullname,
+					building.shortname,
+					d.number,
+					name,
+					building.address,
+					geo.lat,
+					geo.lon,
+					d.seats,
+					d.type,
+					d.furniture,
+					d.href
+				)
+			);
+		}
+	}
+	return rooms;
+}
+
+// Parse the index.html file
+function parseIndexHtml(indexHtml: string): Record<string, BuildingIndexDetails> {
+	const document = parse5.parse(indexHtml);
+	const tables = findAll(document, (n) => isTag(n, "table"));
+	if (!tables.length) return {};
+
+	const rows = findAll(tables[0], (n) => isTag(n, "tr"));
+	const indexDetailsMap: Record<string, BuildingIndexDetails> = {};
+
+	for (const row of rows.slice(1)) {
+		const tdArray = findAll(row, (n) => isTag(n, "td"));
+		const tdDetails = findTDdetails(tdArray);
+		if (tdDetails.shortname) indexDetailsMap[tdDetails.shortname] = tdDetails;
+	}
+
+	return indexDetailsMap;
+}
+
+// Find td element with attribute class = views-field views-field-field-building-code
+function findTDdetails(tdArray: any[]): BuildingIndexDetails {
+	let shortname = "";
+	let fullname = "";
+	let address = "";
+	let filehref = "";
+	for (const td of tdArray) {
+		const tdClass = td.attrs[0].value;
+		switch (tdClass) {
+			case "views-field views-field-field-building-code": // FIXME: trim the class value
+				shortname = textContent(td);
+				break;
+			case "views-field views-field-title":
+				fullname = textContent(td);
+				const a = findAll(td, (n) => isTag(n, "a"))[0];
+				filehref = a?.attrs?.find((x: any) => x.name === "href")?.value ?? "";
+				break;
+			case "views-field views-field-field-building-address":
+				address = textContent(td);
+				break;
+		}
+	}
+	return { fullname, shortname, address, filehref };
+}
+
+// Given list of html files and zip file, parse all and return map
+// Map stores building shortname and room details, shortname from filepath
+async function parseRoomPages(
+	zip: JSZip,
+	buildingIndexMap: Record<string, BuildingIndexDetails>
+): Promise<Array<{ shortname: string; details: BuildingRoomDetails[] }>> {
+	const tasks = Object.values(buildingIndexMap).map(async (bDetails) => {
+		if (!bDetails.filehref) return null;
+		const file = zip.file(bDetails.filehref.replace(/^\.\//, ""));
+		if (!file) return null;
+
+		const html = await file.async("string");
+		const roomDetails: BuildingRoomDetails[] = parseRoomPage(html);
+		if (!roomDetails.length) return null;
+		return { shortname: bDetails.shortname, details: roomDetails };
+	});
+	const results = await Promise.all(tasks);
+	return results.filter((r) => r !== null);
+}
+
+// Given an html page for a room, parse the details
+function parseRoomPage(html: string): BuildingRoomDetails[] {
+	const document = parse5.parse(html);
+	const tables = findAll(document, (n) => isTag(n, "table"));
+	if (!tables.length) return [];
+
+	const rows = findAll(tables[0], (n) => isTag(n, "tr"));
+	const result: BuildingRoomDetails[] = [];
+	for (const row of rows.slice(1)) {
+		const tdArray = findAll(row, (n) => isTag(n, "td"));
+		const tdDetails: BuildingRoomDetails = findTDdetailsRoom(tdArray);
+		result.push(tdDetails);
+	}
+
+	return result;
+}
+
+// Find td element with attribute class = views-field views-field-field-building-code
+// TODO: Merge with other findTDdetails method OR use the other indexing helper
+function findTDdetailsRoom(tdArray: any[]): BuildingRoomDetails {
+	let number = "";
+	let seats: number = 0;
+	let furniture = "";
+	let type = "";
+	let href = "";
+	for (const td of tdArray) {
+		const tdClass = td.attrs?.find((a: any) => a.name === "class")?.value ?? "";
+		switch (tdClass) {
+			case "views-field views-field-field-room-number":
+				number = textContent(td);
+				break;
+			case "views-field views-field-field-room-capacity":
+				seats = parseInt(textContent(td)) || 0;
+				break;
+			case "views-field views-field-field-room-furniture":
+				furniture = textContent(td);
+				break;
+			case "views-field views-field-field-room-type":
+				type = textContent(td);
+				break;
+			case "views-field views-field-nothing": // note: different from index.html nothing
+				const a = findAll(td, (n) => isTag(n, "a"))[0];
+				href = a?.attrs?.find((x: any) => x.name === "href")?.value ?? "";
+				break;
+		}
+	}
+	return { number, seats, furniture, type, href };
+}
