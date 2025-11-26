@@ -1,22 +1,36 @@
-export function DatasetTable() {
+function DatasetTable() {
 	return (
-		<>
-			<button>Refresh Table</button>
-			<p>Table status: Not implemented!</p>
-			<table>
-				<thead>
-					<tr>
-						<td>Dataset ID</td>
-						<td>Number of Rows</td>
-					</tr>
-				</thead>
-				<tbody>
-					<tr>
-						<td>some_id</td>
-						<td>-1</td>
-					</tr>
-				</tbody>
-			</table>
-		</>
+		<div className="card">
+			<div className="card-header-row">
+				<div>
+					<h2 className="card-title">Current Datasets</h2>
+					<p className="card-subtitle">View all persisted datasets by ID, kind, and number of rows.</p>
+				</div>
+				<button className="btn-primary">Refresh Table</button>
+			</div>
+
+			<p className="status-text">Table status: Not implemented</p>
+
+			<div className="table-wrapper">
+				<table className="dataset-table">
+					<thead>
+						<tr>
+							<th>Dataset ID</th>
+							<th>Kind</th>
+							<th>Number of Rows</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td className="empty-cell" colSpan={3}>
+								No datasets loaded yet.
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
 	);
 }
+
+export default DatasetTable;

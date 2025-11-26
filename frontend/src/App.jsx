@@ -1,30 +1,27 @@
-import { useState } from "react";
 import "./App.css";
-import { DatasetTable } from "./components/DatasetTable.jsx";
-import { DatasetUpload } from "./components/DatasetUpload.jsx";
-import { DatasetInsights } from "./components/DatasetInsights.jsx";
+import DatasetUpload from "./components/DatasetUpload.jsx";
+import DatasetTable from "./components/DatasetTable.jsx";
+import DatasetInsights from "./components/DatasetInsights.jsx";
 
 function App() {
-	const [count, setCount] = useState(0);
-
 	return (
-		<>
-			<h1>team136 - Marcus Haoyuan Fleming</h1>
-			<div className="container">
-				<div className="container">
-					<div>
-						<button onClick={() => setCount((count) => count + 1)}>Placeholder for useState, count is {count}</button>
-						<DatasetUpload />
-					</div>
-					<div>
-						<DatasetTable />
-					</div>
+		<div className="app-root">
+			<header className="app-header">
+				<h1 className="app-title">team136 - Marcus Haoyuan Fleming</h1>
+				<button className="pill-button">Placeholder for useState, count is 0</button>
+			</header>
+
+			<main className="app-main">
+				<div className="app-main-left">
+					<DatasetUpload />
 				</div>
-			</div>
-			<div className={"center"}>
-				<DatasetInsights />
-			</div>
-		</>
+
+				<div className="app-main-right">
+					<DatasetTable />
+					<DatasetInsights />
+				</div>
+			</main>
+		</div>
 	);
 }
 
