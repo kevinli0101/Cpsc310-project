@@ -1,26 +1,26 @@
+/* The following styling was AI Generated, with colors rechosen by us */
 .app-root {
 	min-height: 100vh;
 	padding: 2rem;
-	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-	  sans-serif;
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 	color: #e5e7eb;
 	background: radial-gradient(circle at top, #0f172a 0, #020617 55%, #000 100%);
-  }
+}
 
-  .app-header {
+.app-header {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
 	gap: 1.5rem;
-  }
+}
 
-  .app-title {
+.app-title {
 	font-size: 2.4rem;
 	font-weight: 700;
 	letter-spacing: 0.04em;
-  }
+}
 
-  .pill-button {
+.pill-button {
 	border: none;
 	border-radius: 999px;
 	padding: 0.4rem 1rem;
@@ -29,88 +29,89 @@
 	color: #e5e7eb;
 	box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.5);
 	cursor: pointer;
-  }
+}
 
-  .pill-button:hover {
-	box-shadow: 0 0 0 1px #22d3ee;
-  }
+.pill-button:hover {
+	/* converted from cyan (#22d3ee) to orange */
+	box-shadow: 0 0 0 1px #eb5e28;
+}
 
-  .app-main {
+.app-main {
 	margin-top: 2rem;
 	display: flex;
 	gap: 2rem;
 	align-items: flex-start;
-  }
+}
 
-  .app-main-left {
+.app-main-left {
 	flex: 0 0 420px;
 	display: flex;
 	flex-direction: column;
 	gap: 1.5rem;
-  }
+}
 
-  .app-main-right {
+.app-main-right {
 	flex: 1;
 	display: flex;
 	flex-direction: column;
 	gap: 1.5rem;
-  }
+}
 
-  .card {
+.card {
 	background: rgba(15, 23, 42, 0.96);
 	border-radius: 1rem;
 	padding: 1.5rem 1.75rem;
 	box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
 	border: 1px solid rgba(148, 163, 184, 0.42);
-  }
+}
 
-  .card-title {
+.card-title {
 	font-size: 1.4rem;
 	font-weight: 600;
 	margin: 0 0 0.4rem;
-  }
+}
 
-  .card-subtitle {
+.card-subtitle {
 	margin: 0 0 1.2rem;
 	font-size: 0.9rem;
 	color: #9ca3af;
-  }
+}
 
-  .form-row {
+.form-row {
 	display: flex;
 	gap: 0.75rem;
 	align-items: center;
-  }
+}
 
-  .field-group {
+.field-group {
 	margin-top: 1.4rem;
-  }
+}
 
-  .field-label {
+.field-label {
 	display: block;
 	margin-bottom: 0.4rem;
 	font-size: 0.85rem;
 	color: #cbd5f5;
-  }
+}
 
-  .file-input {
+.file-input {
 	flex: 1;
-  }
+}
 
-  .text-input {
+.text-input {
 	flex: 1;
 	padding: 0.55rem 0.9rem;
 	border-radius: 999px;
 	border: 1px solid rgba(148, 163, 184, 0.7);
 	background: rgba(15, 23, 42, 0.9);
 	color: #e5e7eb;
-  }
+}
 
-  .text-input::placeholder {
+.text-input::placeholder {
 	color: #6b7280;
-  }
+}
 
-  .primary-button {
+.primary-button {
 	border: none;
 	border-radius: 999px;
 	padding: 0.55rem 1.4rem;
@@ -119,95 +120,97 @@
 	white-space: nowrap;
 	cursor: pointer;
 
-	background: linear-gradient(135deg, #22c1c3, #0ea5e9);
-	color: #020617;
-	box-shadow: 0 14px 30px rgba(56, 189, 248, 0.45);
+	/* converted from cyan-blue gradient to orange gradient */
+	background: linear-gradient(135deg, #eb5e28, #d97c3b);
+	color: #fffcf2;
+	box-shadow: 0 14px 30px rgba(235, 94, 40, 0.45);
 
 	transition: box-shadow 0.18s ease, transform 0.18s ease;
 }
 
 .primary-button:hover {
-	box-shadow: 0 18px 40px rgba(56, 189, 248, 0.75);
+	/* updated hover shadow to orange */
+	box-shadow: 0 18px 40px rgba(235, 94, 40, 0.75);
 	transform: translateY(-1px);
 }
 
-  .primary-button.wide {
+.primary-button.wide {
 	width: 260px;
 	justify-content: center;
-  }
+}
 
-  .status-text {
+.status-text {
 	margin-top: 0.6rem;
 	font-size: 0.85rem;
 	color: #9ca3af;
-  }
+}
 
-  .helper-text {
+.helper-text {
 	margin-top: 0.8rem;
 	font-size: 0.8rem;
 	color: #6b7280;
-  }
+}
 
-  .card-header-row {
+.card-header-row {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
 	gap: 1.2rem;
-  }
+}
 
-  .table-wrapper {
+.table-wrapper {
 	margin-top: 0.8rem;
 	border-radius: 0.8rem;
 	overflow: hidden;
 	border: 1px solid rgba(55, 65, 81, 0.9);
-  }
+}
 
-  .dataset-table {
+.dataset-table {
 	width: 100%;
 	border-collapse: collapse;
 	font-size: 0.9rem;
-  }
+}
 
-  .dataset-table thead {
+.dataset-table thead {
 	background: linear-gradient(to right, #020617, #0b1120);
-  }
+}
 
-  .dataset-table th,
-  .dataset-table td {
+.dataset-table th,
+.dataset-table td {
 	padding: 0.55rem 0.9rem;
 	text-align: left;
-  }
+}
 
-  .dataset-table th {
+.dataset-table th {
 	font-weight: 500;
 	color: #e5e7eb;
-  }
+}
 
-  .dataset-table tbody tr:nth-child(odd) {
+.dataset-table tbody tr:nth-child(odd) {
 	background: rgba(15, 23, 42, 0.95);
-  }
+}
 
-  .dataset-table tbody tr:nth-child(even) {
+.dataset-table tbody tr:nth-child(even) {
 	background: rgba(15, 23, 42, 0.85);
-  }
+}
 
-  .empty-cell {
+.empty-cell {
 	text-align: center;
 	color: #6b7280;
-  }
+}
 
-  .insights-panel {
+.insights-panel {
 	margin-top: 0.5rem;
-  }
+}
 
-  .insights-grid {
+.insights-grid {
 	margin-top: 1rem;
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: 0.9rem;
-  }
+}
 
-  .insight-card {
+.insight-card {
 	border-radius: 0.9rem;
 	padding: 1rem;
 	background: radial-gradient(circle at top, #0f172a 0, #020617 60%, #000 100%);
@@ -215,34 +218,36 @@
 	text-align: center;
 	font-size: 0.9rem;
 	color: #9ca3af;
-  }
+}
 
-  @media (max-width: 960px) {
+@media (max-width: 960px) {
 	.app-main {
-	  flex-direction: column;
+		flex-direction: column;
 	}
 
 	.app-main-left {
-	  flex: 1;
+		flex: 1;
 	}
-  }
+}
 
-  .btn-primary {
-    padding: 10px 20px;
-    border: none;
-    border-radius: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: 0.2s ease;
-    white-space: nowrap;
+.btn-primary {
+	padding: 10px 20px;
+	border: none;
+	border-radius: 12px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: 0.2s ease;
+	white-space: nowrap;
 
-    background: linear-gradient(135deg, #22c1c3, #0ea5e9);
-    color: #020617;
-    box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+	/* converted from cyan-blue gradient to orange gradient */
+	background: linear-gradient(135deg, #eb5e28, #d97c3b);
+	color: #fffcf2;
+	box-shadow: 0 0 18px rgba(235, 94, 40, 0.45);
 }
 
 .btn-primary:hover {
-    background: linear-gradient(135deg, #38d5ff, #22c1c3);
-    box-shadow: 0 0 26px rgba(56, 189, 248, 0.8);
-    transform: translateY(-1px);
+	/* updated hover gradient and shadow to orange */
+	background: linear-gradient(135deg, #f57a3d, #eb5e28);
+	box-shadow: 0 0 26px rgba(235, 94, 40, 0.8);
+	transform: translateY(-1px);
 }
