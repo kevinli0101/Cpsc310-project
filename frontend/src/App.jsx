@@ -8,7 +8,6 @@ function App() {
 		<div className="app-root">
 			<header className="app-header">
 				<h1 className="app-title">team136 - Marcus Haoyuan Fleming</h1>
-				<button className="pill-button">Placeholder for useState, count is 0</button>
 			</header>
 
 			<main className="app-main">
