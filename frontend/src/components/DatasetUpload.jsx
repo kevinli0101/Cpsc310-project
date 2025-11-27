@@ -27,6 +27,9 @@ function DatasetUpload() {
 	const [datasetId, setDatasetId] = useState("");
 	const [addStatus, setAddStatus] = useState("");
 
+	const [removeId, setRemoveId] = useState("");
+	const [removeStatus, setRemoveStatus] = useState("Remove status: Not implemented");
+
 	const handleUploadFile = (event) => {
 		const file = event.target.files[0];
 		if (!file) {
@@ -77,6 +80,39 @@ function DatasetUpload() {
 		}
 	};
 
+	const handleRemoveIdChange = (event) => {
+		setRemoveId(event.target.value);
+	};
+
+	const handleRemoveSubmit = async (event) => {
+		event.preventDefault();
+
+		const id = removeId.trim();
+		if (!id) {
+			setRemoveStatus("Please enter a dataset ID to remove");
+			return;
+		}
+
+		setRemoveStatus("Removing dataset...");
+
+		try {
+			const response = await fetch(`/1.0/datasets/${encodeURIComponent(id)}`, {
+				method: "DELETE",
+			});
+
+			const responseData = await response.json();
+
+			if (response.ok && responseData.success) {
+				setRemoveStatus(`Successfully removed dataset with id: ${responseData.message}`);
+				setRemoveId("");
+			} else {
+				setRemoveStatus(`Error removing dataset: ${responseData.message ?? "Unknown error"}`);
+			}
+		} catch (error) {
+			setRemoveStatus(`Failed to remove dataset: ${error}`);
+		}
+	};
+
 	return (
 		<div className="card">
 			<h2 className="card-title">Upload / Manage Datasets</h2>
@@ -118,10 +154,17 @@ function DatasetUpload() {
 			<div className="field-group">
 				<label className="field-label">Remove dataset</label>
 				<div className="form-row">
-					<input className="text-input" placeholder="Dataset ID to remove" />
-					<button className="btn-primary">Delete Dataset</button>
+					<input
+						className="text-input"
+						placeholder="Dataset ID to remove"
+						value={removeId}
+						onChange={handleRemoveIdChange}
+					/>
+					<button className="btn-primary" onClick={handleRemoveSubmit}>
+						Delete Dataset
+					</button>
 				</div>
-				<p className="status-text">Remove status: Not implemented</p>
+				<p className="status-text">{removeStatus}</p>
 			</div>
 		</div>
 	);
