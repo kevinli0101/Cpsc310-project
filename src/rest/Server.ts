@@ -3,7 +3,6 @@ import cors from "cors";
 import { IInsightFacade, InsightDatasetKind } from "../controller/IInsightFacade";
 import { Log } from "@ubccpsc310/project-support";
 import InsightFacade from "../controller/InsightFacade";
-import { getContentFromArchives } from "../../test/TestUtil";
 
 export default class Server {
 	private port: number;
@@ -20,7 +19,7 @@ export default class Server {
 		this.port = port;
 		this.express = express();
 
-		this.express.use(express.json());
+		this.express.use(express.json({ limit: "20mb" }));
 		this.express.use(express.raw({ type: "application/*", limit: "10mb" }));
 
 		this.express.use(cors());
@@ -84,9 +83,9 @@ export default class Server {
 				const id: string = req.params.id;
 				const content = req.body.content;
 				result = await this.facade.addDataset(id, content, InsightDatasetKind.Sections);
-			} catch {
+			} catch (error) {
 				// Error is type unknown, not sure how to handle this, so for now just a generic error message
-				return res.status(this.BAD_REQUEST).json({ success: false, message: "Error adding dataset" });
+				return res.status(this.BAD_REQUEST).json({ success: false, message: "Error adding dataset", error: error });
 			}
 
 			return res.json({ success: true, message: result.toString() });
