@@ -3,6 +3,7 @@ import cors from "cors";
 import { IInsightFacade, InsightDatasetKind } from "../controller/IInsightFacade";
 import { Log } from "@ubccpsc310/project-support";
 import InsightFacade from "../controller/InsightFacade";
+import { InsightQueryFactory } from "../controller/insights/InsightQueryBuilder";
 
 export default class Server {
 	private port: number;
@@ -10,6 +11,8 @@ export default class Server {
 	private facade: IInsightFacade;
 
 	private BAD_REQUEST: number = 400;
+	private readonly MAX_INSIGHT_TYPE = 3;
+	private readonly TOP_RESULTS_LIMIT = 5;
 
 	// Constructs the server
 	// NOTES:
@@ -117,31 +120,49 @@ export default class Server {
 		});
 	}
 
-	/** Submits (POST) a query for a sections dataset to the InsightFacade API
-	 * Takes request of format
+	/** Submits a query for insights on a dataset to the InsightFacade API
+	 * Takes request of format (GET):
 	 * {
-	 *   id: string,
-	 *   type: number (1, 2, or 3)
+	 *   params: {
+	 *     id: string,
+	 *     type: number (1, 2, or 3)
+	 *   }
 	 * }
 	 * Returns response of format
 	 * {
 	 *   success: bool,
-	 *   message: string
+	 *   data: InsightResult[] (top 5 results)
 	 * }
 	 */
 	private registerPerformQueryRoute(): void {
 		this.express.get("/1.0/datasets/:id/insights/:type", async (req: Request, res: Response) => {
-			// let result: string;
-			//
-			// try {
-			// 	const id = req.params.id;
-			// 	result = await this.facade.performQuery(query);
-			// } catch {
-			// 	return res.status(this.BAD_REQUEST).json({ success: false, message: "Error adding dataset" });
-			// }
-			// return res.json({ success: true, message: result });
-			// note: implement strategy pattern to avoid switch on type, create new files/classes that build queries
-			return res.json({ success: false, message: "To be implemented" });
+			try {
+				const id = req.params.id;
+				const type = parseInt(req.params.type, 10);
+
+				// Validate type parameter
+				if (isNaN(type) || type < 1 || type > this.MAX_INSIGHT_TYPE) {
+					return res.status(this.BAD_REQUEST).json({
+						success: false,
+						message: `Invalid insight type. Must be 1, 2, or ${this.MAX_INSIGHT_TYPE}`,
+					});
+				}
+
+				// Build and execute query using strategy pattern
+				const queryBuilder = InsightQueryFactory.getQueryBuilder(type);
+				const query = queryBuilder.buildQuery(id);
+				const result = await this.facade.performQuery(query);
+
+				// Return top 5 results
+				const topResults = result.slice(0, this.TOP_RESULTS_LIMIT);
+
+				return res.json({ success: true, data: topResults });
+			} catch (error: any) {
+				return res.status(this.BAD_REQUEST).json({
+					success: false,
+					message: error?.message || "Error performing query",
+				});
+			}
 		});
 	}
 
