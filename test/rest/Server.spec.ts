@@ -86,21 +86,48 @@ describe("Server tests", () => {
 		expect(response.body.message).to.deep.equal("aanb");
 	});
 
-	// TODO: Test details & result not yet implemented, uncomment, add Dataset, resolve switch on Type
-	// Compare it to reference UI result
-	// it("POST /1.0/datasets/aanb/insights/1 should successfully query dataset for professors with most fails insight", async () => {
-	// 	const aanbSections = await getContentFromArchives("cpsc.zip");
-	//
-	// 	await request(server.express)
-	// 		.post("/1.0/datasets/cpsc")
-	// 		.send({ content: aanbSections })
-	// 		.set("Content-Type", "application/json");
-	//
-	// 	const response = await request(server.express).post("/1.0/datasets/cpsc/insights/1");
-	//
-	// 	expect(response.status).to.equal(200);
-	// 	expect(response.body).to.have.property("success", true);
-	// 	expect(response.body).to.have.property("message");
-	// 	expect(response.body.message).to.deep.equal("aanb");
-	// });
+	it("GET /1.0/datasets/cpsc/insights/1 should successfully query dataset for professors with most fails insight", async () => {
+		const cpscSections = await getContentFromArchives("cpsc.zip");
+
+		await request(server.express)
+			.post("/1.0/datasets/cpsc")
+			.send({ content: cpscSections })
+			.set("Content-Type", "application/json");
+
+		const response = await request(server.express).get("/1.0/datasets/cpsc/insights/1");
+
+		expect(response.status).to.equal(200);
+		expect(response.body).to.have.property("success", true);
+		expect(response.body).to.have.property("data");
+		expect(response.body.data).to.be.an("array");
+		expect(response.body.data.length).to.be.at.most(5); // Top 5 results
+	});
+
+	it("GET /1.0/datasets/cpsc/insights/2 should successfully query dataset for departments with worst avg", async () => {
+		const response = await request(server.express).get("/1.0/datasets/cpsc/insights/2");
+
+		expect(response.status).to.equal(200);
+		expect(response.body).to.have.property("success", true);
+		expect(response.body).to.have.property("data");
+		expect(response.body.data).to.be.an("array");
+		expect(response.body.data.length).to.be.at.most(5);
+	});
+
+	it("GET /1.0/datasets/cpsc/insights/3 should successfully query dataset for courses with highest avg", async () => {
+		const response = await request(server.express).get("/1.0/datasets/cpsc/insights/3");
+
+		expect(response.status).to.equal(200);
+		expect(response.body).to.have.property("success", true);
+		expect(response.body).to.have.property("data");
+		expect(response.body.data).to.be.an("array");
+		expect(response.body.data.length).to.be.at.most(5);
+	});
+
+	it("GET /1.0/datasets/cpsc/insights/99 should fail with invalid type", async () => {
+		const response = await request(server.express).get("/1.0/datasets/cpsc/insights/99");
+
+		expect(response.status).to.equal(400);
+		expect(response.body).to.have.property("success", false);
+		expect(response.body).to.have.property("message");
+	});
 });
