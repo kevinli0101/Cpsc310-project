@@ -1,12 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-function DatasetTable() {
+function DatasetTable({ refreshTable }) {
 	const [datasets, setDatasets] = useState([]);
 	const [listDatasetStatus, setListDatasetStatus] = useState("");
 
-	const handleDatasetRefresh = async (event) => {
-		event.preventDefault();
-
+	const fetchDatasets = async () => {
 		try {
 			const response = await fetch(`/1.0/datasets/`, {
 				method: "GET",
@@ -14,12 +12,28 @@ function DatasetTable() {
 			});
 
 			const responseData = await response.json();
+
 			setDatasets(responseData.message || []);
 			setListDatasetStatus(JSON.stringify("Successfully listed datasets!"));
 		} catch (error) {
 			setListDatasetStatus("Failed to lists datasets: " + error);
 		}
 	};
+
+	const handleDatasetRefresh = async (event) => {
+		event.preventDefault();
+		void fetchDatasets();
+	};
+
+	useEffect(() => {
+		void fetchDatasets();
+	}, []);
+
+	useEffect(() => {
+		if (typeof refreshTable !== "undefined") {
+			void fetchDatasets();
+		}
+	}, [refreshTable]);
 
 	return (
 		<div className="card">
