@@ -20,7 +20,7 @@ async function fileToBase64(file) {
 	});
 }
 
-function DatasetUpload() {
+function DatasetUpload({ onDatasetsChanged }) {
 	const [uploadedFile, setUploadedFile] = useState("");
 	const [uploadStatus, setUploadStatus] = useState("");
 
@@ -72,6 +72,9 @@ function DatasetUpload() {
 			const responseData = await response.json();
 			if (responseData.success) {
 				setAddStatus(JSON.stringify("Successfully added dataset with id: " + responseData.message + "!"));
+				if (onDatasetsChanged) {
+					onDatasetsChanged();
+				}
 			} else {
 				setAddStatus("Error adding dataset: " + responseData.message);
 			}
@@ -105,6 +108,9 @@ function DatasetUpload() {
 			if (response.ok && responseData.success) {
 				setRemoveStatus(`Successfully removed dataset with id: ${responseData.message}`);
 				setRemoveId("");
+				if (onDatasetsChanged) {
+					onDatasetsChanged();
+				}
 			} else {
 				setRemoveStatus(`Error removing dataset: ${responseData.message ?? "Unknown error"}`);
 			}
