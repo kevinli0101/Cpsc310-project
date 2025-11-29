@@ -3,7 +3,7 @@ import cors from "cors";
 import { IInsightFacade, InsightDatasetKind } from "../controller/IInsightFacade";
 import { Log } from "@ubccpsc310/project-support";
 import InsightFacade from "../controller/InsightFacade";
-import { InsightQueryFactory } from "../controller/insights/InsightQueryBuilder";
+import { InsightQueryFactory, InsightType, InsightTypeValue } from "../controller/insights/InsightQueryBuilder";
 
 export default class Server {
 	private port: number;
@@ -11,7 +11,6 @@ export default class Server {
 	private facade: IInsightFacade;
 
 	private BAD_REQUEST: number = 400;
-	private readonly MAX_INSIGHT_TYPE = 3;
 	private readonly TOP_RESULTS_LIMIT = 5;
 
 	// Constructs the server
@@ -140,20 +139,16 @@ export default class Server {
 				const id = req.params.id;
 				const type = parseInt(req.params.type, 10);
 
-				// Validate type parameter
-				if (isNaN(type) || type < 1 || type > this.MAX_INSIGHT_TYPE) {
+				if (isNaN(type) || !Object.values(InsightType).includes(type as InsightTypeValue)) {
 					return res.status(this.BAD_REQUEST).json({
 						success: false,
-						message: `Invalid insight type. Must be 1, 2, or ${this.MAX_INSIGHT_TYPE}`,
+						message: `Invalid insight type. Must be 1, 2, or 3`,
 					});
 				}
 
-				// Build and execute query using strategy pattern
-				const queryBuilder = InsightQueryFactory.getQueryBuilder(type);
+				const queryBuilder = InsightQueryFactory.getQueryBuilder(type as InsightTypeValue);
 				const query = queryBuilder.buildQuery(id);
 				const result = await this.facade.performQuery(query);
-
-				// Return top 5 results
 				const topResults = result.slice(0, this.TOP_RESULTS_LIMIT);
 
 				return res.json({ success: true, data: topResults });

@@ -10,12 +10,13 @@ import {
 	Legend,
 } from "chart.js";
 
-// Register Chart.js components
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
 function DatasetInsights() {
 	const [datasetId, setDatasetId] = useState("");
-	const [insightStatus, setInsightStatus] = useState("Not implemented");
+	const [insight1Status, setInsight1Status] = useState("");
+	const [insight2Status, setInsight2Status] = useState("");
+	const [insight3Status, setInsight3Status] = useState("");
 	const [insight1Data, setInsight1Data] = useState(null);
 	const [insight2Data, setInsight2Data] = useState(null);
 	const [insight3Data, setInsight3Data] = useState(null);
@@ -24,46 +25,45 @@ function DatasetInsights() {
 		setDatasetId(event.target.value);
 	};
 
-	const handleGainInsights = async (event) => {
-		event.preventDefault();
-
+	const loadInsight = async (insightType, setData, setStatus) => {
 		if (!datasetId.trim()) {
-			setInsightStatus("Please enter a valid dataset ID");
+			setStatus("Please enter a valid dataset ID");
 			return;
 		}
 
-		setInsightStatus("Loading insights...");
-		setInsight1Data(null);
-		setInsight2Data(null);
-		setInsight3Data(null);
+		setStatus("Loading...");
+		setData(null);
 
 		try {
-			// Fetch all three insights
-			const [response1, response2, response3] = await Promise.all([
-				fetch(`/1.0/datasets/${datasetId}/insights/1`),
-				fetch(`/1.0/datasets/${datasetId}/insights/2`),
-				fetch(`/1.0/datasets/${datasetId}/insights/3`),
-			]);
+			const response = await fetch(`/1.0/datasets/${datasetId}/insights/${insightType}`);
+			const data = await response.json();
 
-			const data1 = await response1.json();
-			const data2 = await response2.json();
-			const data3 = await response3.json();
-
-			if (data1.success && data2.success && data3.success) {
-				setInsight1Data(data1.data);
-				setInsight2Data(data2.data);
-				setInsight3Data(data3.data);
-				setInsightStatus("Successfully loaded insights!");
+			if (data.success) {
+				setData(data.data);
+				setStatus("Loaded successfully!");
 			} else {
-				const errorMsg = data1.message || data2.message || data3.message || "Unknown error";
-				setInsightStatus("Error loading insights: " + errorMsg);
+				setStatus(`Error: ${data.message}`);
 			}
 		} catch (error) {
-			setInsightStatus("Failed to load insights: " + error);
+			setStatus(`Failed to load: ${error}`);
 		}
 	};
 
-	// Chart.js configuration for consistent styling
+	const handleLoadInsight1 = (event) => {
+		event.preventDefault();
+		loadInsight(1, setInsight1Data, setInsight1Status);
+	};
+
+	const handleLoadInsight2 = (event) => {
+		event.preventDefault();
+		loadInsight(2, setInsight2Data, setInsight2Status);
+	};
+
+	const handleLoadInsight3 = (event) => {
+		event.preventDefault();
+		loadInsight(3, setInsight3Data, setInsight3Status);
+	};
+
 	const chartOptions = {
 		responsive: true,
 		maintainAspectRatio: false,
@@ -101,7 +101,6 @@ function DatasetInsights() {
 		},
 	};
 
-	// Prepare chart data for Insight 1: Top 5 Professors with Most Fails
 	const getChart1Data = () => {
 		if (!insight1Data) return null;
 
@@ -119,7 +118,6 @@ function DatasetInsights() {
 		};
 	};
 
-	// Prepare chart data for Insight 2: Top 5 Departments with Worst Average
 	const getChart2Data = () => {
 		if (!insight2Data) return null;
 
@@ -137,7 +135,6 @@ function DatasetInsights() {
 		};
 	};
 
-	// Prepare chart data for Insight 3: Top 5 Courses with Highest Average
 	const getChart3Data = () => {
 		if (!insight3Data) return null;
 
@@ -158,7 +155,7 @@ function DatasetInsights() {
 	return (
 		<div className="card insights-panel">
 			<h2 className="card-title">Dataset Insights</h2>
-			<p className="card-subtitle">Enter a dataset ID to request three insight plots about that dataset.</p>
+			<p className="card-subtitle">Enter a dataset ID to request insight plots about that dataset.</p>
 
 			<div className="field-group">
 				<div className="form-row">
@@ -168,16 +165,16 @@ function DatasetInsights() {
 						value={datasetId}
 						onChange={handleDatasetIdChange}
 					/>
-					<button className="btn-primary" onClick={handleGainInsights}>
-						Gain insights
-					</button>
 				</div>
-				<p className="status-text">Insight status: {insightStatus}</p>
 			</div>
 
 			<div className="insights-grid">
 				<div className="insight-card">
-					<strong>Insight plot 1: Top 5 Professors with Most Student Fails</strong>
+					<strong>Insight 1: Top 5 Professors with Most Student Fails</strong>
+					<button className="btn-primary insight-btn" onClick={handleLoadInsight1}>
+						Load Insight 1
+					</button>
+					{insight1Status && <p className="status-text">{insight1Status}</p>}
 					{insight1Data ? (
 						<div className="chart-container">
 							<Bar data={getChart1Data()} options={chartOptions} />
@@ -187,7 +184,11 @@ function DatasetInsights() {
 					)}
 				</div>
 				<div className="insight-card">
-					<strong>Insight plot 2: Top 5 Departments with Worst Average Grades</strong>
+					<strong>Insight 2: Top 5 Departments with Worst Average Grades</strong>
+					<button className="btn-primary insight-btn" onClick={handleLoadInsight2}>
+						Load Insight 2
+					</button>
+					{insight2Status && <p className="status-text">{insight2Status}</p>}
 					{insight2Data ? (
 						<div className="chart-container">
 							<Bar data={getChart2Data()} options={chartOptions} />
@@ -197,7 +198,11 @@ function DatasetInsights() {
 					)}
 				</div>
 				<div className="insight-card">
-					<strong>Insight plot 3: Top 5 Courses with Highest Average Grade</strong>
+					<strong>Insight 3: Top 5 Courses with Highest Average Grade</strong>
+					<button className="btn-primary insight-btn" onClick={handleLoadInsight3}>
+						Load Insight 3
+					</button>
+					{insight3Status && <p className="status-text">{insight3Status}</p>}
 					{insight3Data ? (
 						<div className="chart-container">
 							<Bar data={getChart3Data()} options={chartOptions} />

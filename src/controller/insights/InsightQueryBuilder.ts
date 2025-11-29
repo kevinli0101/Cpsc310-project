@@ -1,9 +1,18 @@
-// Base interface for insight query builders
+/**
+ * Constants representing the available insight types for dataset analysis
+ */
+export const InsightType = {
+	TOP_FAILED_PROFESSORS: 1,
+	WORST_DEPARTMENTS: 2,
+	TOP_COURSES: 3,
+} as const;
+
+export type InsightTypeValue = (typeof InsightType)[keyof typeof InsightType];
+
 export interface InsightQueryBuilder {
 	buildQuery(datasetId: string): object;
 }
 
-// Insight 1: Top 5 professors with most students failed overall
 export class TopFailedProfessorsQuery implements InsightQueryBuilder {
 	public buildQuery(datasetId: string): object {
 		return {
@@ -35,7 +44,6 @@ export class TopFailedProfessorsQuery implements InsightQueryBuilder {
 	}
 }
 
-// Insight 2: Top 5 departments with worst average grades
 export class WorstDepartmentsByAvgQuery implements InsightQueryBuilder {
 	public buildQuery(datasetId: string): object {
 		return {
@@ -61,7 +69,6 @@ export class WorstDepartmentsByAvgQuery implements InsightQueryBuilder {
 	}
 }
 
-// Insight 3: Top 5 courses with highest average grades
 export class TopCoursesByAvgQuery implements InsightQueryBuilder {
 	public buildQuery(datasetId: string): object {
 		return {
@@ -87,19 +94,14 @@ export class TopCoursesByAvgQuery implements InsightQueryBuilder {
 	}
 }
 
-// Factory to get the appropriate query builder
 export class InsightQueryFactory {
-	private static readonly INSIGHT_TYPE_TOP_FAILED_PROFESSORS = 1;
-	private static readonly INSIGHT_TYPE_WORST_DEPARTMENTS = 2;
-	private static readonly INSIGHT_TYPE_TOP_COURSES = 3;
-
-	public static getQueryBuilder(type: number): InsightQueryBuilder {
+	public static getQueryBuilder(type: InsightTypeValue): InsightQueryBuilder {
 		switch (type) {
-			case InsightQueryFactory.INSIGHT_TYPE_TOP_FAILED_PROFESSORS:
+			case InsightType.TOP_FAILED_PROFESSORS:
 				return new TopFailedProfessorsQuery();
-			case InsightQueryFactory.INSIGHT_TYPE_WORST_DEPARTMENTS:
+			case InsightType.WORST_DEPARTMENTS:
 				return new WorstDepartmentsByAvgQuery();
-			case InsightQueryFactory.INSIGHT_TYPE_TOP_COURSES:
+			case InsightType.TOP_COURSES:
 				return new TopCoursesByAvgQuery();
 			default:
 				throw new Error("Invalid insight type");
