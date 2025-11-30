@@ -85,9 +85,11 @@ export default class Server {
 				const id: string = req.params.id;
 				const content = req.body.content;
 				result = await this.facade.addDataset(id, content, InsightDatasetKind.Sections);
-			} catch (error) {
-				// Error is type unknown, not sure how to handle this, so for now just a generic error message
-				return res.status(this.BAD_REQUEST).json({ success: false, message: "Error adding dataset", error: error });
+			} catch (error: any) {
+				return res.status(this.BAD_REQUEST).json({
+					success: false,
+					message: error?.message || "Unknown Error adding dataset",
+				});
 			}
 
 			return res.json({ success: true, message: result.toString() });
@@ -112,8 +114,11 @@ export default class Server {
 			try {
 				const id = req.params.id;
 				result = await this.facade.removeDataset(id);
-			} catch {
-				return res.status(this.BAD_REQUEST).json({ success: false, message: "Error adding dataset" });
+			} catch (error: any) {
+				return res.status(this.BAD_REQUEST).json({
+					success: false,
+					message: error?.message || "Unknown Error removing dataset",
+				});
 			}
 			return res.json({ success: true, message: result });
 		});
@@ -155,7 +160,7 @@ export default class Server {
 			} catch (error: any) {
 				return res.status(this.BAD_REQUEST).json({
 					success: false,
-					message: error?.message || "Error performing query",
+					message: error?.message || "Unknown Error performing query",
 				});
 			}
 		});

@@ -1,19 +1,11 @@
 import { useState } from "react";
 import { Bar } from "react-chartjs-2";
-import {
-	Chart as ChartJS,
-	CategoryScale,
-	LinearScale,
-	BarElement,
-	Title,
-	Tooltip,
-	Legend,
-} from "chart.js";
+import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from "chart.js";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
 function DatasetInsights() {
-	const [datasetId, setDatasetId] = useState("");
+	const [id, setId] = useState("");
 	const [insight1Status, setInsight1Status] = useState("");
 	const [insight2Status, setInsight2Status] = useState("");
 	const [insight3Status, setInsight3Status] = useState("");
@@ -22,11 +14,11 @@ function DatasetInsights() {
 	const [insight3Data, setInsight3Data] = useState(null);
 
 	const handleDatasetIdChange = (event) => {
-		setDatasetId(event.target.value);
+		setId(event.target.value);
 	};
 
 	const loadInsight = async (insightType, setData, setStatus) => {
-		if (!datasetId.trim()) {
+		if (!id.trim()) {
 			setStatus("Please enter a valid dataset ID");
 			return;
 		}
@@ -35,7 +27,7 @@ function DatasetInsights() {
 		setData(null);
 
 		try {
-			const response = await fetch(`/1.0/datasets/${datasetId}/insights/${insightType}`);
+			const response = await fetch(`/1.0/datasets/${encodeURIComponent(id)}/insights/${insightType}`);
 			const data = await response.json();
 
 			if (data.success) {
@@ -105,7 +97,7 @@ function DatasetInsights() {
 		if (!insight1Data) return null;
 
 		return {
-			labels: insight1Data.map((row, i) => `${i + 1}. ${row[`${datasetId}_instructor`] || "Unknown"}`),
+			labels: insight1Data.map((row, i) => `${i + 1}. ${row[`${id}_instructor`] || "Unknown"}`),
 			datasets: [
 				{
 					label: "Number of Fails",
@@ -122,7 +114,7 @@ function DatasetInsights() {
 		if (!insight2Data) return null;
 
 		return {
-			labels: insight2Data.map((row, i) => `${i + 1}. ${row[`${datasetId}_dept`]}`),
+			labels: insight2Data.map((row, i) => `${i + 1}. ${row[`${id}_dept`]}`),
 			datasets: [
 				{
 					label: "Average Grade",
@@ -139,7 +131,7 @@ function DatasetInsights() {
 		if (!insight3Data) return null;
 
 		return {
-			labels: insight3Data.map((row, i) => `${i + 1}. ${row[`${datasetId}_dept`]} ${row[`${datasetId}_id`]}`),
+			labels: insight3Data.map((row, i) => `${i + 1}. ${row[`${id}_dept`]} ${row[`${id}_id`]}`),
 			datasets: [
 				{
 					label: "Average Grade",
@@ -159,12 +151,7 @@ function DatasetInsights() {
 
 			<div className="field-group">
 				<div className="form-row">
-					<input
-						className="text-input"
-						placeholder="Enter dataset ID"
-						value={datasetId}
-						onChange={handleDatasetIdChange}
-					/>
+					<input className="text-input" placeholder="Enter dataset ID" value={id} onChange={handleDatasetIdChange} />
 				</div>
 			</div>
 

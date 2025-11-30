@@ -24,11 +24,11 @@ function DatasetUpload({ onDatasetsChanged }) {
 	const [uploadedFile, setUploadedFile] = useState("");
 	const [uploadStatus, setUploadStatus] = useState("");
 
-	const [datasetId, setDatasetId] = useState("");
+	const [addId, setAddId] = useState("");
 	const [addStatus, setAddStatus] = useState("");
 
 	const [removeId, setRemoveId] = useState("");
-	const [removeStatus, setRemoveStatus] = useState("Remove status: Not implemented");
+	const [removeStatus, setRemoveStatus] = useState("");
 
 	const handleUploadFile = (event) => {
 		const file = event.target.files[0];
@@ -40,20 +40,21 @@ function DatasetUpload({ onDatasetsChanged }) {
 		setUploadStatus("File uploaded: " + file.name);
 	};
 
-	const handleDatasetId = (event) => {
+	const handleAddIdChange = (event) => {
 		const name = event.target.value;
-		setDatasetId(name);
+		setAddId(name);
 	};
 
 	const handleAddSubmit = async (event) => {
 		event.preventDefault();
 
+		const id = addId.trim();
 		if (!uploadedFile) {
-			setAddStatus("Please upload a ZIP file first");
+			setAddStatus("Please upload a ZIP file first.");
 			return;
 		}
-		if (!datasetId.trim()) {
-			setAddStatus("Please enter a valid ID");
+		if (!id || id.includes("_")) {
+			setAddStatus("Please enter a valid ID.");
 			return;
 		}
 
@@ -61,7 +62,7 @@ function DatasetUpload({ onDatasetsChanged }) {
 
 		try {
 			const content = await fileToBase64(uploadedFile);
-			const response = await fetch(`/1.0/datasets/${datasetId}`, {
+			const response = await fetch(`/1.0/datasets/${encodeURIComponent(addId)}`, {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
@@ -71,15 +72,15 @@ function DatasetUpload({ onDatasetsChanged }) {
 
 			const responseData = await response.json();
 			if (responseData.success) {
-				setAddStatus(JSON.stringify("Successfully added dataset with id: " + responseData.message + "!"));
+				setAddStatus(`Successfully added dataset! Current datasets: ${responseData.message}`);
 				if (onDatasetsChanged) {
 					onDatasetsChanged();
 				}
 			} else {
-				setAddStatus("Error adding dataset: " + responseData.message);
+				setAddStatus(`Error: ${responseData.message ?? "Unknown error"}`);
 			}
 		} catch (error) {
-			setAddStatus("Failed to add dataset: " + error);
+			setAddStatus(`Failed to load: ${error}`);
 		}
 	};
 
@@ -91,8 +92,8 @@ function DatasetUpload({ onDatasetsChanged }) {
 		event.preventDefault();
 
 		const id = removeId.trim();
-		if (!id) {
-			setRemoveStatus("Please enter a dataset ID to remove");
+		if (!id || id.includes("_")) {
+			setRemoveStatus("Please enter a valid dataset ID to remove.");
 			return;
 		}
 
@@ -112,10 +113,10 @@ function DatasetUpload({ onDatasetsChanged }) {
 					onDatasetsChanged();
 				}
 			} else {
-				setRemoveStatus(`Error removing dataset: ${responseData.message ?? "Unknown error"}`);
+				setRemoveStatus(`Error: ${responseData.message ?? "Unknown error"}`);
 			}
 		} catch (error) {
-			setRemoveStatus(`Failed to remove dataset: ${error}`);
+			setRemoveStatus(`Error: ${error}`);
 		}
 	};
 
@@ -143,7 +144,7 @@ function DatasetUpload({ onDatasetsChanged }) {
 			<div className="field-group">
 				<label className="field-label">Add dataset</label>
 				<div className="form-row">
-					<input className="text-input" placeholder="Enter dataset ID" onChange={handleDatasetId} />
+					<input className="text-input" placeholder="Enter dataset ID" onChange={handleAddIdChange} />
 					<button className="btn-primary" onClick={handleAddSubmit}>
 						Add Dataset
 					</button>

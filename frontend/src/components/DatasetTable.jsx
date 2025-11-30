@@ -6,34 +6,37 @@ function DatasetTable({ refreshTable }) {
 
 	const fetchDatasets = async () => {
 		try {
-			const response = await fetch(`/1.0/datasets/`, {
-				method: "GET",
-				headers: { "Content-Type": "application/json" },
-			});
-
+			const response = await fetch(`/1.0/datasets/`);
 			const responseData = await response.json();
-
 			setDatasets(responseData.message || []);
-			setListDatasetStatus(JSON.stringify("Successfully listed datasets!"));
+			setListDatasetStatus(`Successfully listed datasets!`);
 		} catch (error) {
-			setListDatasetStatus("Failed to lists datasets: " + error);
+			setListDatasetStatus(`Failed to load: ${error}`);
 		}
 	};
+
+	// On page load
+	useEffect(() => {
+		const fetchData = () => {
+			void fetchDatasets();
+		};
+		fetchData();
+	}, []);
+
+	// On dataset updates
+	useEffect(() => {
+		if (typeof refreshTable !== "undefined") {
+			const fetchData = () => {
+				void fetchDatasets();
+			};
+			fetchData();
+		}
+	}, [refreshTable]);
 
 	const handleDatasetRefresh = async (event) => {
 		event.preventDefault();
 		void fetchDatasets();
 	};
-
-	useEffect(() => {
-		void fetchDatasets();
-	}, []);
-
-	useEffect(() => {
-		if (typeof refreshTable !== "undefined") {
-			void fetchDatasets();
-		}
-	}, [refreshTable]);
 
 	return (
 		<div className="card">
