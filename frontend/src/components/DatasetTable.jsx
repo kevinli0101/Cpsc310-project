@@ -1,21 +1,41 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-function DatasetTable() {
+function DatasetTable({ refreshTable }) {
 	const [datasets, setDatasets] = useState([]);
 	const [listDatasetStatus, setListDatasetStatus] = useState("");
 
-	const handleDatasetRefresh = async (event) => {
-		event.preventDefault();
-
+	const fetchDatasets = async () => {
 		try {
 			const response = await fetch(`/1.0/datasets/`);
-
 			const responseData = await response.json();
 			setDatasets(responseData.message || []);
 			setListDatasetStatus(`Successfully listed datasets!`);
 		} catch (error) {
 			setListDatasetStatus(`Failed to load: ${error}`);
 		}
+	};
+
+	// On page load
+	useEffect(() => {
+		const fetchData = () => {
+			void fetchDatasets();
+		};
+		fetchData();
+	}, []);
+
+	// On dataset updates
+	useEffect(() => {
+		if (typeof refreshTable !== "undefined") {
+			const fetchData = () => {
+				void fetchDatasets();
+			};
+			fetchData();
+		}
+	}, [refreshTable]);
+
+	const handleDatasetRefresh = async (event) => {
+		event.preventDefault();
+		void fetchDatasets();
 	};
 
 	return (

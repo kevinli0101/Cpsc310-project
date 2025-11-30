@@ -20,7 +20,7 @@ async function fileToBase64(file) {
 	});
 }
 
-function DatasetUpload() {
+function DatasetUpload({ onDatasetsChanged }) {
 	const [uploadedFile, setUploadedFile] = useState("");
 	const [uploadStatus, setUploadStatus] = useState("");
 
@@ -40,7 +40,7 @@ function DatasetUpload() {
 		setUploadStatus("File uploaded: " + file.name);
 	};
 
-	const handleDatasetId = (event) => {
+	const handleAddIdChange = (event) => {
 		const name = event.target.value;
 		setAddId(name);
 	};
@@ -73,7 +73,9 @@ function DatasetUpload() {
 			const responseData = await response.json();
 			if (responseData.success) {
 				setAddStatus(`Successfully added dataset! Current datasets: ${responseData.message}`);
-				setAddId("");
+				if (onDatasetsChanged) {
+					onDatasetsChanged();
+				}
 			} else {
 				setAddStatus(`Error: ${responseData.message ?? "Unknown error"}`);
 			}
@@ -107,6 +109,9 @@ function DatasetUpload() {
 			if (response.ok && responseData.success) {
 				setRemoveStatus(`Successfully removed dataset with id: ${responseData.message}`);
 				setRemoveId("");
+				if (onDatasetsChanged) {
+					onDatasetsChanged();
+				}
 			} else {
 				setRemoveStatus(`Error: ${responseData.message ?? "Unknown error"}`);
 			}
@@ -139,7 +144,7 @@ function DatasetUpload() {
 			<div className="field-group">
 				<label className="field-label">Add dataset</label>
 				<div className="form-row">
-					<input className="text-input" placeholder="Enter dataset ID" onChange={handleDatasetId} />
+					<input className="text-input" placeholder="Enter dataset ID" onChange={handleAddIdChange} />
 					<button className="btn-primary" onClick={handleAddSubmit}>
 						Add Dataset
 					</button>
