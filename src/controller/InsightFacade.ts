@@ -14,11 +14,11 @@ import { QueryHelpers } from "./QueryHelpers";
 import { DatasetRow } from "./FacadeData";
 import { parseSectionsFromZip } from "./parsers/sections";
 import { parseRoomsFromZip } from "./parsers/rooms";
-import { writeDatasetToDisk, collectDatasetsFromDisk, DATA_DIR_PATH } from "./utils/storage";
+import { writeDatasetToDisk, collectDatasetsFromDisk, DATA_DIR_PATH, readDatasetFile } from "./utils/storage";
 
 type ParseFn = (zip: JSZip) => Promise<DatasetRow[]>;
 
-class DatasetObject implements InsightDataset {
+export class DatasetObject implements InsightDataset {
 	public id: string;
 	public kind: InsightDatasetKind;
 	public numRows: number;
@@ -97,12 +97,36 @@ export default class InsightFacade implements IInsightFacade {
 	public async listDatasets(): Promise<InsightDataset[]> {
 		const result: InsightDataset[] = [];
 		const seen = new Set<string>();
-		this._datasets.forEach((ds, id) => {
-			result.push({ id, kind: ds.kind, numRows: ds.numRows });
-			seen.add(id);
-		});
+
+		const reloadPromises: Array<Promise<InsightDataset | null>> = [];
+		for (const ds of this._datasets.values()) {
+			if (!("sections" in ds) || ds.sections === undefined) {
+				// Read from disk if sections are missing
+				const filePath = path.join(DATA_DIR_PATH, ds.id + ".json");
+				reloadPromises.push(readDatasetFile(filePath, ds.id));
+			} else {
+				result.push(ds);
+				seen.add(ds.id);
+			}
+		}
+
+		const reloaded = await Promise.all(reloadPromises);
+		for (const ds of reloaded) {
+			if (ds) {
+				this._datasets.set(ds.id, ds);
+				result.push(ds);
+				seen.add(ds.id);
+			}
+		}
+
 		const fromDisk = await collectDatasetsFromDisk(seen);
-		for (const ds of fromDisk) if (!seen.has(ds.id)) result.push(ds);
+		for (const ds of fromDisk) {
+			if (!seen.has(ds.id)) {
+				result.push(ds);
+				this._datasets.set(ds.id, ds);
+			}
+		}
+
 		return result;
 	}
 

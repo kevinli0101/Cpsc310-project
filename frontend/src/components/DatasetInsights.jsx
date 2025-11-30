@@ -6,32 +6,41 @@ ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
 
 function DatasetInsights() {
 	const [id, setId] = useState("");
+
+	const [insight1, setInsight1] = useState({} | null);
+	const [insight2, setInsight2] = useState({} | null);
+	const [insight3, setInsight3] = useState({} | null);
+
 	const [insight1Status, setInsight1Status] = useState("");
 	const [insight2Status, setInsight2Status] = useState("");
 	const [insight3Status, setInsight3Status] = useState("");
-	const [insight1Data, setInsight1Data] = useState(null);
-	const [insight2Data, setInsight2Data] = useState(null);
-	const [insight3Data, setInsight3Data] = useState(null);
 
-	const handleDatasetIdChange = (event) => {
-		setId(event.target.value);
+	const handleDatasetIdChange = (id) => {
+		setId(id);
+
+		setInsight1(null);
+		setInsight2(null);
+		setInsight3(null);
+		setInsight1Status("");
+		setInsight2Status("");
+		setInsight3Status("");
 	};
 
-	const loadInsight = async (insightType, setData, setStatus) => {
+	const loadInsight = async (insightType, setInsight, setStatus) => {
 		if (!id.trim()) {
 			setStatus("Please enter a valid dataset ID");
 			return;
 		}
 
 		setStatus("Loading...");
-		setData(null);
+		setInsight(null);
 
 		try {
 			const response = await fetch(`/1.0/datasets/${encodeURIComponent(id)}/insights/${insightType}`);
 			const data = await response.json();
 
 			if (data.success) {
-				setData(data.data);
+				setInsight({ id, data: data.data });
 				setStatus("Loaded successfully!");
 			} else {
 				setStatus(`Error: ${data.message}`);
@@ -43,17 +52,17 @@ function DatasetInsights() {
 
 	const handleLoadInsight1 = (event) => {
 		event.preventDefault();
-		loadInsight(1, setInsight1Data, setInsight1Status);
+		void loadInsight(1, setInsight1, setInsight1Status);
 	};
 
 	const handleLoadInsight2 = (event) => {
 		event.preventDefault();
-		loadInsight(2, setInsight2Data, setInsight2Status);
+		void loadInsight(2, setInsight2, setInsight2Status);
 	};
 
 	const handleLoadInsight3 = (event) => {
 		event.preventDefault();
-		loadInsight(3, setInsight3Data, setInsight3Status);
+		void loadInsight(3, setInsight3, setInsight3Status);
 	};
 
 	const chartOptions = {
@@ -94,14 +103,14 @@ function DatasetInsights() {
 	};
 
 	const getChart1Data = () => {
-		if (!insight1Data) return null;
+		if (!insight1 || insight1.id !== id) return null;
 
 		return {
-			labels: insight1Data.map((row, i) => `${i + 1}. ${row[`${id}_instructor`] || "Unknown"}`),
+			labels: insight1.data.map((row, i) => `${i + 1}. ${row[`${id}_instructor`] || "Unknown"}`),
 			datasets: [
 				{
 					label: "Number of Fails",
-					data: insight1Data.map((row) => row.overallFail),
+					data: insight1.data.map((row) => row.overallFail),
 					backgroundColor: "rgba(235, 94, 40, 0.8)",
 					borderColor: "rgba(235, 94, 40, 1)",
 					borderWidth: 1,
@@ -111,14 +120,14 @@ function DatasetInsights() {
 	};
 
 	const getChart2Data = () => {
-		if (!insight2Data) return null;
+		if (!insight2 || insight2.id !== id) return null;
 
 		return {
-			labels: insight2Data.map((row, i) => `${i + 1}. ${row[`${id}_dept`]}`),
+			labels: insight2.data.map((row, i) => `${i + 1}. ${row[`${id}_dept`]}`),
 			datasets: [
 				{
 					label: "Average Grade",
-					data: insight2Data.map((row) => row.deptAvg),
+					data: insight2.data.map((row) => row.deptAvg),
 					backgroundColor: "rgba(235, 94, 40, 0.8)",
 					borderColor: "rgba(235, 94, 40, 1)",
 					borderWidth: 1,
@@ -128,14 +137,14 @@ function DatasetInsights() {
 	};
 
 	const getChart3Data = () => {
-		if (!insight3Data) return null;
+		if (!insight3 || insight3.id !== id) return null;
 
 		return {
-			labels: insight3Data.map((row, i) => `${i + 1}. ${row[`${id}_dept`]} ${row[`${id}_id`]}`),
+			labels: insight3.data.map((row, i) => `${i + 1}. ${row[`${id}_dept`]} ${row[`${id}_id`]}`),
 			datasets: [
 				{
 					label: "Average Grade",
-					data: insight3Data.map((row) => row.avgGrade),
+					data: insight3.data.map((row) => row.avgGrade),
 					backgroundColor: "rgba(235, 94, 40, 0.8)",
 					borderColor: "rgba(235, 94, 40, 1)",
 					borderWidth: 1,
@@ -151,7 +160,14 @@ function DatasetInsights() {
 
 			<div className="field-group">
 				<div className="form-row">
-					<input className="text-input" placeholder="Enter dataset ID" value={id} onChange={handleDatasetIdChange} />
+					<input
+						className="text-input"
+						placeholder="Enter dataset ID"
+						value={id}
+						onChange={(event) => {
+							handleDatasetIdChange(event.target.value);
+						}}
+					/>
 				</div>
 			</div>
 
@@ -162,7 +178,7 @@ function DatasetInsights() {
 						Load Insight 1
 					</button>
 					{insight1Status && <p className="status-text">{insight1Status}</p>}
-					{insight1Data ? (
+					{insight1 && insight1.id === id ? (
 						<div className="chart-container">
 							<Bar data={getChart1Data()} options={chartOptions} />
 						</div>
@@ -176,7 +192,7 @@ function DatasetInsights() {
 						Load Insight 2
 					</button>
 					{insight2Status && <p className="status-text">{insight2Status}</p>}
-					{insight2Data ? (
+					{insight2 && insight2.id === id ? (
 						<div className="chart-container">
 							<Bar data={getChart2Data()} options={chartOptions} />
 						</div>
@@ -190,7 +206,7 @@ function DatasetInsights() {
 						Load Insight 3
 					</button>
 					{insight3Status && <p className="status-text">{insight3Status}</p>}
-					{insight3Data ? (
+					{insight3 && insight3.id === id ? (
 						<div className="chart-container">
 							<Bar data={getChart3Data()} options={chartOptions} />
 						</div>
