@@ -7,7 +7,8 @@ function App() {
 	return (
 		<div className="app-root">
 			<header className="app-header">
-				<h1 className="app-title">team136 - Marcus Haoyuan Fleming</h1>
+				<h1 className="app-title">Section Insights: team136</h1>
+				<p>Marcus Haoyuan Fleming</p>
 			</header>
 
 			<main className="app-main">

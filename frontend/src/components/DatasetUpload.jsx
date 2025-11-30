@@ -24,11 +24,11 @@ function DatasetUpload() {
 	const [uploadedFile, setUploadedFile] = useState("");
 	const [uploadStatus, setUploadStatus] = useState("");
 
-	const [datasetId, setDatasetId] = useState("");
+	const [addId, setAddId] = useState("");
 	const [addStatus, setAddStatus] = useState("");
 
 	const [removeId, setRemoveId] = useState("");
-	const [removeStatus, setRemoveStatus] = useState("Remove status: Not implemented");
+	const [removeStatus, setRemoveStatus] = useState("");
 
 	const handleUploadFile = (event) => {
 		const file = event.target.files[0];
@@ -42,18 +42,19 @@ function DatasetUpload() {
 
 	const handleDatasetId = (event) => {
 		const name = event.target.value;
-		setDatasetId(name);
+		setAddId(name);
 	};
 
 	const handleAddSubmit = async (event) => {
 		event.preventDefault();
 
+		const id = addId.trim();
 		if (!uploadedFile) {
-			setAddStatus("Please upload a ZIP file first");
+			setAddStatus("Please upload a ZIP file first.");
 			return;
 		}
-		if (!datasetId.trim()) {
-			setAddStatus("Please enter a valid ID");
+		if (!id || id.includes("_")) {
+			setAddStatus("Please enter a valid ID.");
 			return;
 		}
 
@@ -61,7 +62,7 @@ function DatasetUpload() {
 
 		try {
 			const content = await fileToBase64(uploadedFile);
-			const response = await fetch(`/1.0/datasets/${datasetId}`, {
+			const response = await fetch(`/1.0/datasets/${encodeURIComponent(addId)}`, {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
@@ -71,12 +72,13 @@ function DatasetUpload() {
 
 			const responseData = await response.json();
 			if (responseData.success) {
-				setAddStatus(JSON.stringify("Successfully added dataset with id: " + responseData.message + "!"));
+				setAddStatus(`Successfully added dataset! Current datasets: ${responseData.message}`);
+				setAddId("");
 			} else {
-				setAddStatus("Error adding dataset: " + responseData.message);
+				setAddStatus(`Error: ${responseData.message ?? "Unknown error"}`);
 			}
 		} catch (error) {
-			setAddStatus("Failed to add dataset: " + error);
+			setAddStatus(`Failed to load: ${error}`);
 		}
 	};
 
@@ -88,8 +90,8 @@ function DatasetUpload() {
 		event.preventDefault();
 
 		const id = removeId.trim();
-		if (!id) {
-			setRemoveStatus("Please enter a dataset ID to remove");
+		if (!id || id.includes("_")) {
+			setRemoveStatus("Please enter a valid dataset ID to remove.");
 			return;
 		}
 
@@ -106,10 +108,10 @@ function DatasetUpload() {
 				setRemoveStatus(`Successfully removed dataset with id: ${responseData.message}`);
 				setRemoveId("");
 			} else {
-				setRemoveStatus(`Error removing dataset: ${responseData.message ?? "Unknown error"}`);
+				setRemoveStatus(`Error: ${responseData.message ?? "Unknown error"}`);
 			}
 		} catch (error) {
-			setRemoveStatus(`Failed to remove dataset: ${error}`);
+			setRemoveStatus(`Error: ${error}`);
 		}
 	};
 

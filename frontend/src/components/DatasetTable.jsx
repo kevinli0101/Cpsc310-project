@@ -8,16 +8,13 @@ function DatasetTable() {
 		event.preventDefault();
 
 		try {
-			const response = await fetch(`/1.0/datasets/`, {
-				method: "GET",
-				headers: { "Content-Type": "application/json" },
-			});
+			const response = await fetch(`/1.0/datasets/`);
 
 			const responseData = await response.json();
 			setDatasets(responseData.message || []);
-			setListDatasetStatus(JSON.stringify("Successfully listed datasets!"));
+			setListDatasetStatus(`Successfully listed datasets!`);
 		} catch (error) {
-			setListDatasetStatus("Failed to lists datasets: " + error);
+			setListDatasetStatus(`Failed to load: ${error}`);
 		}
 	};
 
