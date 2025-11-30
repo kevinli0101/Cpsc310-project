@@ -11,6 +11,8 @@ Our project uses Vite + React for the frontend. Here is how to start the applica
 Alternatively, for building a production, navigate to the folder with `cd frontend` then run `yarn build` and finally
 `yarn preview`.
 
+NOTE: Insights reflect historical patterns rather than instruction quality. Use this only as a data point and be sure to consider other contextual factors.
+
 ---
 
 This repository contains starter code for the class project.
