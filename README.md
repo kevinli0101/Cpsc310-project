@@ -4,8 +4,9 @@
 
 Our project uses Vite + React for the frontend. Here is how to start the application:
 
-1. Open the project folder, open a new terminal, and run `yarn start` to start the server.
-2. Open a new terminal, run `cd frontend`, then run `yarn dev` to launch the frontend.
+1. First, check for required dependencies by running `npm install` in the project folder, and `npm install` in the `frontend` directory.
+2. Open the project folder, open a new terminal, and run `yarn start` to start the server.
+3. Open a new terminal, run `cd frontend`, then run `yarn dev` to launch the frontend. This will launch the server on local host, and you can open the link in the terminal.
 
 Alternatively, for building a production, navigate to the folder with `cd frontend` then run `yarn build` and finally
 `yarn preview`.

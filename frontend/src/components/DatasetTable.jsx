@@ -5,6 +5,8 @@ function DatasetTable({ refreshTable }) {
 	const [listDatasetStatus, setListDatasetStatus] = useState("");
 
 	const fetchDatasets = async () => {
+		setListDatasetStatus(`Loading datasets...`);
+
 		try {
 			const response = await fetch(`/1.0/datasets/`);
 			const responseData = await response.json();
