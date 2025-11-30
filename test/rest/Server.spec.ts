@@ -104,6 +104,13 @@ describe("Server tests", () => {
 	});
 
 	it("GET /1.0/datasets/cpsc/insights/2 should successfully query dataset for departments with worst avg", async () => {
+		const cpscSections = await getContentFromArchives("cpsc.zip");
+
+		await request(server.express)
+			.post("/1.0/datasets/cpsc")
+			.send({ content: cpscSections })
+			.set("Content-Type", "application/json");
+
 		const response = await request(server.express).get("/1.0/datasets/cpsc/insights/2");
 
 		expect(response.status).to.equal(200);
@@ -114,6 +121,13 @@ describe("Server tests", () => {
 	});
 
 	it("GET /1.0/datasets/cpsc/insights/3 should successfully query dataset for courses with highest avg", async () => {
+		const cpscSections = await getContentFromArchives("cpsc.zip");
+
+		await request(server.express)
+			.post("/1.0/datasets/cpsc")
+			.send({ content: cpscSections })
+			.set("Content-Type", "application/json");
+
 		const response = await request(server.express).get("/1.0/datasets/cpsc/insights/3");
 
 		expect(response.status).to.equal(200);
@@ -124,6 +138,13 @@ describe("Server tests", () => {
 	});
 
 	it("GET /1.0/datasets/cpsc/insights/99 should fail with invalid type", async () => {
+		const cpscSections = await getContentFromArchives("cpsc.zip");
+
+		await request(server.express)
+			.post("/1.0/datasets/cpsc")
+			.send({ content: cpscSections })
+			.set("Content-Type", "application/json");
+
 		const response = await request(server.express).get("/1.0/datasets/cpsc/insights/99");
 
 		expect(response.status).to.equal(400);
